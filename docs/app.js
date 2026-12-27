@@ -3452,3 +3452,54 @@ window.addEventListener('load', () => setTimeout(() => {
     scheduleDashboard();
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
 }, 0));
+
+// For first-time users: ask for the tank volume instead of showing zeros, and say how to mix.
+(function () {
+    const card = document.getElementById('dcRecipe'), list = document.getElementById('mainTankSaltsList'), vol = document.getElementById('tankVolume');
+    if (!card || !list || !vol) return;
+    // [card title, prompt, unit, steps title, step 1..4]
+    const L = {
+        uk: ['Що насипати в бак', 'Вкажіть об’єм бака, щоб побачити грами', 'л', 'Як змішувати', 'Наберіть у бак майже всю воду.', 'Розчиняйте добрива по одному, перемішуючи після кожного. Суху кальцієву селітру й концентрати не змішуйте із сульфатами та фосфатами.', 'Долийте воду до потрібного об’єму та виміряйте EC.', 'Після цього виміряйте й відрегулюйте pH.'],
+        ru: ['Что насыпать в бак', 'Укажите объём бака, чтобы увидеть граммы', 'л', 'Как смешивать', 'Наберите в бак почти всю воду.', 'Растворяйте удобрения по одному, перемешивая после каждого. Сухую кальциевую селитру и концентраты не смешивайте с сульфатами и фосфатами.', 'Долейте воду до нужного объёма и измерьте EC.', 'После этого измерьте и отрегулируйте pH.'],
+        en: ['What to add to the tank', 'Enter the tank volume to see the grams', 'L', 'How to mix', 'Fill the tank with most of the water.', 'Dissolve fertilizers one at a time, stirring after each. Never combine dry calcium nitrate or concentrates with sulfates or phosphates.', 'Top up to the full volume and measure EC.', 'Then measure and adjust pH.'],
+        fr: ['Quoi mettre dans le réservoir', 'Indiquez le volume du réservoir pour voir les grammes', 'L', 'Comment mélanger', 'Remplissez le réservoir avec presque toute l’eau.', 'Dissolvez les engrais un par un en remuant. Ne mélangez pas le nitrate de calcium sec ni les concentrés avec des sulfates ou des phosphates.', 'Complétez jusqu’au volume voulu et mesurez l’EC.', 'Mesurez puis ajustez le pH.'],
+        de: ['Was in den Tank kommt', 'Geben Sie das Tankvolumen ein, um die Gramm zu sehen', 'L', 'So wird gemischt', 'Füllen Sie den Großteil des Wassers in den Tank.', 'Dünger einzeln auflösen und jeweils umrühren. Trockenes Calciumnitrat und Konzentrate nie mit Sulfaten oder Phosphaten mischen.', 'Auf das Zielvolumen auffüllen und EC messen.', 'Danach pH messen und einstellen.'],
+        es: ['Qué echar en el depósito', 'Indique el volumen del depósito para ver los gramos', 'L', 'Cómo mezclar', 'Llene el depósito con casi toda el agua.', 'Disuelva los fertilizantes uno a uno, removiendo cada vez. No mezcle nitrato de calcio seco ni concentrados con sulfatos o fosfatos.', 'Complete hasta el volumen deseado y mida la EC.', 'Después mida y ajuste el pH.']
+    };
+    const ask = document.createElement('div'), how = document.createElement('div');
+    ask.className = 'ask-volume';
+    how.className = 'mix-steps';
+    ask.innerHTML = '<p></p><div>' + [10, 20, 50, 100].map(n => `<button type="button" data-v="${n}"></button>`).join('') + '</div>';
+    list.before(ask);
+    list.after(how);
+    ask.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        vol.value = b.dataset.v;
+        vol.dispatchEvent(new Event('input', { bubbles: true }));
+        vol.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    function paint() {
+        const w = L[(document.documentElement.lang || 'uk').slice(0, 2)] || L.en;
+        const title = card.querySelector('.dcard-head h2, .dcard-head h3');
+        if (title && title.textContent !== w[0]) title.textContent = w[0];
+        ask.firstChild.textContent = w[1];
+        ask.querySelectorAll('button').forEach(b => { b.textContent = b.dataset.v + ' ' + w[2]; });
+        how.innerHTML = `<h3>${w[3]}</h3><ol>${w.slice(4).map(s => `<li>${s}</li>`).join('')}</ol>`;
+        const rows = !!document.querySelector('#fertilizersBody tr'), ready = parseFloat(vol.value) > 0;
+        ask.hidden = ready || !rows;
+        const waiting = !ready && rows;
+        list.classList.toggle('waiting', waiting);
+        // hide the empty table head and the copy button around the prompt
+        let n = ask;
+        while (n && n !== card && !n.classList.contains('dcard-body')) {
+            Array.from(n.parentElement.children).forEach(s => { if (s !== n && !s.classList.contains('dcard-head') && s !== list && s !== how) s.classList.toggle('vol-wait', waiting); });
+            n = n.parentElement;
+        }
+        how.hidden = !ready || !rows;
+    }
+    new MutationObserver(paint).observe(list, { childList: true, subtree: true });
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    vol.addEventListener('input', paint);
+    paint();
+})();
