@@ -16,6 +16,17 @@ def check(name, cond, extra=''):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+    # most checks use the detailed tables, so open them; the default simple view is checked first
+    plain = b.new_page(); plain.goto(BASE); plain.click('#cropPicker .crop-item >> nth=1')
+    check('simple view hides the tables by default', plain.is_hidden('#dcFerts') and plain.is_visible('#detailsToggle'))
+    plain.click('#detailsToggle'); check('Details opens the tables', plain.is_visible('#dcFerts')); plain.close()
+    OPEN = "try { localStorage.setItem('hydro_details', '1') } catch (e) {}"
+    _nc, _np = b.new_context, b.new_page
+    def new_context(*a, **k):
+        c = _nc(*a, **k); c.add_init_script(OPEN); return c
+    def new_page(*a, **k):
+        q = _np(*a, **k); q.add_init_script(OPEN); return q
+    b.new_context, b.new_page = new_context, new_page
     ctx = b.new_context(viewport={'width': 1200, 'height': 900}, accept_downloads=True)
     ctx.route('**/fonts.g*/**', lambda r: r.abort())
     pg = ctx.new_page()

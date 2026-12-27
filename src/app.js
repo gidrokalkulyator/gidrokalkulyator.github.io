@@ -3503,3 +3503,33 @@ window.addEventListener('load', () => setTimeout(() => {
     vol.addEventListener('input', paint);
     paint();
 })();
+
+// Simple view by default: element and composition tables open with "Details". The choice is remembered.
+(function () {
+    const body = document.querySelector('#dcResults .dcard-body'), rows = document.getElementById('fertilizersBody');
+    if (!body || !rows) return;
+    const L = { uk: ['Докладніше: елементи та добрива', 'Сховати подробиці'], ru: ['Подробнее: элементы и удобрения', 'Скрыть подробности'], en: ['Details: elements and fertilizers', 'Hide details'],
+        fr: ['Détails : éléments et engrais', 'Masquer les détails'], de: ['Details: Elemente und Dünger', 'Details ausblenden'], es: ['Detalles: elementos y fertilizantes', 'Ocultar detalles'] };
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'detailsToggle';
+    body.appendChild(btn);
+    let open = false;
+    try { open = localStorage.getItem('hydro_details') === '1'; } catch (e) {}
+    function paint() {
+        const w = L[(document.documentElement.lang || 'uk').slice(0, 2)] || L.en;
+        const empty = !rows.querySelector('tr');   // with no fertilizers the add buttons must be reachable
+        document.body.classList.toggle('simple-view', !open && !empty);
+        btn.hidden = empty;
+        btn.textContent = open ? w[1] + ' ▴' : w[0] + ' ▾';
+        btn.setAttribute('aria-expanded', String(open));
+    }
+    btn.onclick = () => {
+        open = !open;
+        try { localStorage.setItem('hydro_details', open ? '1' : '0'); } catch (e) {}
+        paint();
+    };
+    new MutationObserver(paint).observe(rows, { childList: true });
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    paint();
+})();
