@@ -944,6 +944,7 @@ const i18nPh = {
         "waterCurVol": "Поточний об'єм",
         "noRecipeEc": "Рецепт не дає приросту EC — додайте добрива.",
         "waterTooHigh": "Після доливу EC ≈ {ec} — це вище цілі. Долийте більше води.",
+        "supportBtn": "💚 Підтримати проєкт",
         "footerNote": "Розрахунки є орієнтовними. Перед внесенням у систему завжди перевіряйте EC та pH приладами."
     },
     "ru": {
@@ -1001,6 +1002,7 @@ const i18nPh = {
         "waterCurVol": "Текущий объём",
         "noRecipeEc": "Рецепт не даёт прироста EC — добавьте удобрения.",
         "waterTooHigh": "После долива EC ≈ {ec} — это выше цели. Долейте больше воды.",
+        "supportBtn": "💚 Поддержать проект",
         "footerNote": "Расчёты ориентировочные. Перед внесением в систему всегда проверяйте EC и pH приборами."
     },
     "en": {
@@ -1058,6 +1060,7 @@ const i18nPh = {
         "waterCurVol": "Current volume",
         "noRecipeEc": "The recipe adds no EC — add fertilisers.",
         "waterTooHigh": "After topping up EC ≈ {ec}, which is above target. Add more water.",
+        "supportBtn": "💚 Support the project",
         "footerNote": "These figures are estimates. Always verify EC and pH with meters before feeding."
     },
     "fr": {
@@ -1115,6 +1118,7 @@ const i18nPh = {
         "waterCurVol": "Volume actuel",
         "noRecipeEc": "La recette n'apporte aucune EC — ajoutez des engrais.",
         "waterTooHigh": "Après l'appoint, EC ≈ {ec}, au-dessus de la cible. Ajoutez plus d'eau.",
+        "supportBtn": "💚 Soutenir le projet",
         "footerNote": "Ces valeurs sont indicatives. Vérifiez toujours l'EC et le pH avec des appareils avant l'apport."
     },
     "de": {
@@ -1172,6 +1176,7 @@ const i18nPh = {
         "waterCurVol": "Aktuelles Volumen",
         "noRecipeEc": "Das Rezept liefert keinen EC — Dünger hinzufügen.",
         "waterTooHigh": "Nach dem Auffüllen EC ≈ {ec}, über dem Ziel. Mehr Wasser zugeben.",
+        "supportBtn": "💚 Projekt unterstützen",
         "footerNote": "Die Werte sind Richtwerte. Prüfen Sie EC und pH vor der Gabe immer mit Messgeräten."
     },
     "es": {
@@ -1229,6 +1234,7 @@ const i18nPh = {
         "waterCurVol": "Volumen actual",
         "noRecipeEc": "La receta no aporta EC — añada fertilizantes.",
         "waterTooHigh": "Tras el relleno EC ≈ {ec}, por encima del objetivo. Añada más agua.",
+        "supportBtn": "💚 Apoyar el proyecto",
         "footerNote": "Las cifras son orientativas. Verifique siempre EC y pH con medidores antes de aplicar."
     }
 };
