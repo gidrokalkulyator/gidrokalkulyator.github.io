@@ -3533,3 +3533,71 @@ window.addEventListener('load', () => setTimeout(() => {
     new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     paint();
 })();
+
+// Profile list: a themed drop-down over the native <select>, which stays the source of the value.
+(function () {
+    const sel = document.getElementById('presetProfile');
+    if (!sel) return;
+    const dd = document.createElement('div');
+    dd.className = 'preset-dd';
+    dd.innerHTML = '<button type="button" class="preset-btn" aria-haspopup="listbox" aria-expanded="false"><span></span><i aria-hidden="true"></i></button><div class="preset-list" role="listbox"></div>';
+    const btn = dd.firstChild, list = dd.lastChild;
+    const label = document.querySelector('label[for="presetProfile"]');
+    const paint = () => {
+        const o = sel.options[sel.selectedIndex];
+        const text = o ? o.text : '';
+        btn.firstChild.textContent = text;
+        btn.setAttribute('aria-label', (label ? label.textContent.trim() + ': ' : '') + text);
+    };
+    const show = open => {
+        dd.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('ec-menu-open', open);
+    };
+    const open = () => {
+        list.textContent = '';   // rebuilt each time: language and own profiles can change
+        Array.from(sel.options).forEach(o => {
+            if (o.hidden || o.disabled) return;
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'preset-opt';
+            item.tabIndex = -1;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', String(o.selected));
+            item.textContent = o.text;
+            item.onclick = e => {
+                e.preventDefault();
+                show(false); btn.focus();
+                if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+            };
+            list.appendChild(item);
+        });
+        show(true);
+        const cur = list.querySelector('[aria-selected="true"]') || list.firstChild;
+        if (cur) { list.scrollTop = cur.offsetTop - list.clientHeight / 2 + cur.offsetHeight / 2; cur.focus({ preventScroll: true }); }
+    };
+    btn.onclick = e => { e.preventDefault(); dd.classList.contains('open') ? show(false) : open(); };
+    dd.addEventListener('keydown', e => {
+        const items = Array.from(list.children), i = items.indexOf(document.activeElement);
+        const isOpen = dd.classList.contains('open');
+        if (e.key === 'Escape' && isOpen) { e.preventDefault(); show(false); btn.focus(); return; }
+        if (e.key === 'Tab') { show(false); return; }
+        const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        if (!isOpen) { open(); return; }
+        items[Math.max(0, Math.min(items.length - 1, to))].focus();
+    });
+    document.addEventListener('click', e => { if (dd.classList.contains('open') && !dd.contains(e.target)) show(false); }, true);
+    // code elsewhere assigns sel.value directly, which fires no event
+    const native = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return native.get.call(this); }, set(v) { native.set.call(this, v); paint(); } });
+    sel.addEventListener('change', paint);
+    new MutationObserver(paint).observe(sel, { childList: true, subtree: true, characterData: true });
+    if (label) label.addEventListener('click', e => { e.preventDefault(); btn.focus(); });
+    sel.classList.add('preset-native');
+    sel.setAttribute('aria-hidden', 'true');
+    sel.tabIndex = -1;
+    sel.after(dd);
+    paint();
+})();
