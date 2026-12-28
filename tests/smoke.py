@@ -14,6 +14,9 @@ def check(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (' -> ' + str(extra) if (extra != '' and not cond) else ''))
     if not cond: fails.append(name)
 
+# Press OK in the page's own dialog, as the old browser-dialog handlers did.
+AUTO_OK = """new MutationObserver((_, o) => { const ok = document.querySelector('.ask-overlay .ask-ok'); if (!ok) return;
+  const i = document.querySelector('.ask-overlay .ask-input'); if (i && !i.readOnly && !i.value) i.value = 'Test NFT'; ok.click(); }).observe(document, { childList: true, subtree: true });"""
 with sync_playwright() as p:
     b = p.chromium.launch()
     # most checks use the detailed tables, so open them; the default simple view is checked first
@@ -23,9 +26,9 @@ with sync_playwright() as p:
     OPEN = "try { localStorage.setItem('hydro_details', '1') } catch (e) {}"
     _nc, _np = b.new_context, b.new_page
     def new_context(*a, **k):
-        c = _nc(*a, **k); c.add_init_script(OPEN); return c
+        c = _nc(*a, **k); c.add_init_script(OPEN); c.add_init_script(AUTO_OK); return c
     def new_page(*a, **k):
-        q = _np(*a, **k); q.add_init_script(OPEN); return q
+        q = _np(*a, **k); q.add_init_script(OPEN); q.add_init_script(AUTO_OK); return q
     b.new_context, b.new_page = new_context, new_page
     ctx = b.new_context(viewport={'width': 1200, 'height': 900}, accept_downloads=True)
     ctx.route('**/fonts.g*/**', lambda r: r.abort())
@@ -173,7 +176,7 @@ with sync_playwright() as p:
     ctx2 = b.new_context(); pg2 = ctx2.new_page(); pg2.route('**/fonts.g*/**', lambda r: r.abort())
     pg2.on('dialog', lambda d: d.accept())
     pg2.goto(url)
-    pg2.wait_for_function('document.readyState==="complete"')
+    pg2.wait_for_function('document.readyState==="complete"'); pg2.wait_for_timeout(1000)
     ferts2 = pg2.evaluate("getFertilizersFromTable().map(f=>f.key+':'+f.norm)")
     ferts1 = json.loads(state)['fertilizers']
     check('share import restores fertilizers', len(ferts2) == len(ferts1) and ferts2[0].split(':')[0] == ferts1[0]['key'], ferts2)
@@ -222,7 +225,7 @@ with sync_playwright() as p:
     np.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{window.__shared=t;return Promise.resolve()}},configurable:true}); shareRecipe()")
     link = np.evaluate('window.__shared')
     sx = b.new_context(); xp = sx.new_page(); xp.route('**/fonts.g*/**', lambda r: r.abort()); xp.on('dialog', lambda d: d.accept())
-    xp.goto(link); xp.wait_for_function('document.readyState==="complete"')
+    xp.goto(link); xp.wait_for_function('document.readyState==="complete"'); xp.wait_for_timeout(1000)
     check('share link carries the pH inputs', [xp.input_value('#acidAlk'), xp.input_value('#acidPct'), xp.input_value('#phSample')] == ['123', '40', 'solution'], [xp.input_value('#acidAlk'), xp.input_value('#acidPct')])
     sx.close()
 

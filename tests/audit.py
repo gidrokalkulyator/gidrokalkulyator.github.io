@@ -19,10 +19,14 @@ def num(s):
     m = re.search(r'-?\d+(?:[.,]\d+)?', s.replace(' ', ' '))
     return float(m.group(0).replace(',', '.')) if m else None
 
+# Press OK in the page's own dialog, as the old browser-dialog handlers did.
+AUTO_OK = """new MutationObserver((_, o) => { const ok = document.querySelector('.ask-overlay .ask-ok'); if (!ok) return;
+  const i = document.querySelector('.ask-overlay .ask-input'); if (i && !i.readOnly && !i.value) i.value = 'Test NFT'; ok.click(); }).observe(document, { childList: true, subtree: true });"""
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 1200, 'height': 900})
     ctx.route('**/fonts.g*/**', lambda r: r.abort())
+    ctx.add_init_script(AUTO_OK)
     pg = ctx.new_page()
     errs = []
     def setp(v):

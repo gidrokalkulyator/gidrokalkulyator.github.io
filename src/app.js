@@ -462,6 +462,85 @@ function closeSaveModal() {
     document.getElementById('saveModalOverlay').classList.remove('active');
 }
 
+// ---------- own dialog instead of the browser's alert / confirm / prompt ----------
+const DLG_TEXT = {
+    uk: { confirm:'Підтвердження', notice:'Увага', input:'Введіть назву', link:'Посилання', ok:'Гаразд', yes:'Так', clear:'Очистити', remove:'Видалити', replace:'Замінити', load:'Завантажити', save:'Зберегти' },
+    ru: { confirm:'Подтверждение', notice:'Внимание', input:'Введите название', link:'Ссылка', ok:'Понятно', yes:'Да', clear:'Очистить', remove:'Удалить', replace:'Заменить', load:'Загрузить', save:'Сохранить' },
+    en: { confirm:'Please confirm', notice:'Notice', input:'Enter a name', link:'Link', ok:'OK', yes:'Yes', clear:'Clear', remove:'Delete', replace:'Replace', load:'Load', save:'Save' },
+    fr: { confirm:'Confirmation', notice:'Attention', input:'Saisissez un nom', link:'Lien', ok:'OK', yes:'Oui', clear:'Effacer', remove:'Supprimer', replace:'Remplacer', load:'Charger', save:'Enregistrer' },
+    de: { confirm:'Bestätigung', notice:'Hinweis', input:'Namen eingeben', link:'Link', ok:'OK', yes:'Ja', clear:'Leeren', remove:'Löschen', replace:'Ersetzen', load:'Laden', save:'Speichern' },
+    es: { confirm:'Confirmación', notice:'Atención', input:'Introduzca un nombre', link:'Enlace', ok:'Aceptar', yes:'Sí', clear:'Borrar', remove:'Eliminar', replace:'Reemplazar', load:'Cargar', save:'Guardar' }
+};
+let askClose = null;
+
+// kind: 'confirm' | 'notice' | 'input' | 'link'. Resolves true/false, or the typed text / null for 'input'.
+function askDialog(message, opts = {}) {
+    if (askClose) askClose(false);
+    const tx = DLG_TEXT[currentLang] || DLG_TEXT.en;
+    const kind = opts.kind || 'confirm';
+    const hasInput = kind === 'input' || kind === 'link';
+    const opener = document.activeElement;
+    const box = document.createElement('div');
+    box.className = 'modal-overlay ask-overlay' + (opts.danger ? ' is-danger' : '');
+    box.innerHTML = `
+        <div class="modal-card ask-card" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askMsg">
+            <div class="ask-head"><span class="ask-icon" aria-hidden="true"></span><h2 class="modal-title" id="askTitle"></h2></div>
+            <p class="ask-msg" id="askMsg"></p>
+            <div class="modal-input"><input type="text" class="ask-input" maxlength="2000" aria-labelledby="askMsg"></div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-copy ask-cancel"></button>
+                <button type="button" class="ask-ok"></button>
+            </div>
+        </div>`;
+    const q = sel => box.querySelector(sel);
+    const input = q('.ask-input'), ok = q('.ask-ok'), cancel = q('.ask-cancel');
+    q('.ask-icon').textContent = opts.danger || kind === 'notice' ? '!' : (hasInput ? '✎' : '?');
+    q('#askTitle').textContent = tx[kind];
+    q('#askMsg').textContent = message;
+    ok.className = 'ask-ok ' + (opts.danger ? 'btn-danger-action' : 'btn-action');
+    ok.textContent = tx[opts.ok || 'ok'];
+    cancel.textContent = t('btnCancel');
+    if (kind === 'notice' || kind === 'link') cancel.remove();
+    if (hasInput) { input.value = opts.value || ''; input.readOnly = kind === 'link'; }
+    else q('.modal-input').remove();
+
+    return new Promise(resolve => {
+        const done = accepted => {
+            askClose = null;
+            window.removeEventListener('keydown', onKey, true);
+            box.remove();
+            if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
+            resolve(kind === 'input' ? (accepted ? input.value : null) : accepted);
+        };
+        // Captured first, so Esc closes only this window and not the one underneath it.
+        const onKey = e => {
+            if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); done(false); return; }
+            if (e.key === 'Enter' && e.target === input) { e.preventDefault(); e.stopImmediatePropagation(); done(true); return; }
+            if (e.key !== 'Tab') return;
+            const list = [input, cancel, ok].filter(el => el.isConnected);
+            const i = list.indexOf(document.activeElement);
+            e.preventDefault(); e.stopImmediatePropagation();
+            list[(i + (e.shiftKey ? list.length - 1 : 1)) % list.length].focus();
+        };
+        askClose = done;
+        window.addEventListener('keydown', onKey, true);
+        ok.addEventListener('click', () => done(true));
+        cancel.addEventListener('click', () => done(false));
+        box.addEventListener('mousedown', e => { if (e.target === box) { e.preventDefault(); e.stopPropagation(); done(false); } });
+        document.body.appendChild(box);
+        void box.offsetWidth;          // lets the fade-in run
+        box.classList.add('active');
+        // Later, so the Enter key that opened the window cannot press its button.
+        setTimeout(() => {
+            if (!box.isConnected) return;
+            const first = hasInput ? input : (opts.danger && cancel.isConnected ? cancel : ok);
+            first.focus();
+            if (hasInput) input.select();
+        }, 30);
+    });
+}
+const notify = message => askDialog(message, { kind: 'notice' });
+
 function readCustomProfiles() {
     try { return JSON.parse(localStorage.getItem('hydro_custom_profiles') || '{}') || {}; } catch (e) { return {}; }
 }
@@ -472,11 +551,11 @@ function getProfile(value) {                        // built-in or user-saved pr
     return presetProfilesData[value] || null;
 }
 
-function confirmSaveProfile() {
+async function confirmSaveProfile() {
     const stage = $('modalProfileNameInput').value.trim();
     const crop = $('modalCropName').value.trim().replace(/:/g, ' ');
     if (!stage) {
-        alert(t('alertEnterName'));
+        notify(t('alertEnterName'));
         return;
     }
     const name = crop ? `${crop}: ${stage}` : stage;
@@ -492,13 +571,13 @@ function confirmSaveProfile() {
     if (ids.some(id => $(id).value.trim() !== '')) {
         const ec = [readEc('modalEcMin'), readEc('modalEcMax')];
         const ph = [parseVal($('modalPhMin').value), parseVal($('modalPhMax').value)];
-        if (!(ec[0] > 0 && ec[1] >= ec[0] && ph[0] > 0 && ph[1] >= ph[0] && ph[1] <= 14)) { alert(t('alertRange')); return; }
+        if (!(ec[0] > 0 && ec[1] >= ec[0] && ph[0] > 0 && ph[1] >= ph[0] && ph[1] <= 14)) { notify(t('alertRange')); return; }
         profileData.range = { ec, ph };
     }
 
     try {
         const customProfiles = readCustomProfiles();
-        if (customProfiles[name] && !confirm(t('confirmOverwrite', { name }))) return;
+        if (customProfiles[name] && !(await askDialog(t('confirmOverwrite', { name }), { ok: 'replace' }))) return;
         customProfiles[name] = profileData;
         localStorage.setItem('hydro_custom_profiles', JSON.stringify(customProfiles));
 
@@ -511,7 +590,7 @@ function confirmSaveProfile() {
         calculateAll();
         dashPickerSig = '';
         scheduleDashboard();
-    } catch(e) { alert(t('alertSaveFail')); }
+    } catch(e) { notify(t('alertSaveFail')); }
 }
 
 function openDeleteModal() {
@@ -522,7 +601,7 @@ function openDeleteModal() {
         const customProfiles = JSON.parse(localStorage.getItem('hydro_custom_profiles') || '{}');
         const keys = Object.keys(customProfiles);
         if (keys.length === 0) {
-            alert(t('alertNoProfiles'));
+            notify(t('alertNoProfiles'));
             return;
         }
         keys.forEach(key => {
@@ -572,15 +651,23 @@ presetProfilesData.citrus_seedling = { targetElements: { n: 5.4, no3: 4.7, nh4: 
 presetProfilesData.melon_seedling = { targetElements: { n: 6.9, no3: 6.2, nh4: 0.8, p: 1.8, k: 10.8, ca: 6.2, mg: 2.1, s: 4.4, fe: 0.1, mn: 0.013, b: 0.01, zn: 0.01, cu: 0.003, mo: 0.001 }, range: { ec: [0.7, 1.1], ph: [5.5, 6.0] }, fertilizers: presetProfilesData.watermelon.fertilizers };
 presetProfilesData.banana_seedling = { targetElements: { n: 6.9, no3: 6.1, nh4: 0.8, p: 1.6, k: 11.6, ca: 5.8, mg: 1.9, s: 4.2, fe: 0.1, mn: 0.013, b: 0.011, zn: 0.008, cu: 0.003, mo: 0.0011 }, range: { ec: [0.7, 1.1], ph: [5.5, 6.0] }, fertilizers: presetProfilesData.banana.fertilizers };
 
-function applyPresetProfile() {
+function applyPresetProfile(resetConfirmed) {
     const presetSelect = document.getElementById('presetProfile');
     const profileKey = presetSelect.value;
     
     if (profileKey === 'custom') {
         const hasData = document.querySelectorAll('#fertilizersBody tr').length > 0
             || TARGET_FIELDS.some(f => parseVal(document.getElementById(f.id).value) > 0);
-        if (hasData && !confirm(t('confirmReset'))) {
-            presetSelect.value = presetSelect.dataset.prev || 'custom';
+        if (hasData && resetConfirmed !== true) {
+            // Show the old profile again until the answer arrives.
+            const prev = presetSelect.dataset.prev || 'custom';
+            presetSelect.value = [...presetSelect.options].some(o => o.value === prev) ? prev : 'custom';
+            askDialog(t('confirmReset'), { ok: 'clear', danger: true }).then(ok => {
+                if (!ok) return;
+                presetSelect.value = 'custom';
+                applyPresetProfile(true);
+                scheduleDashboard();
+            });
             return;
         }
         presetSelect.dataset.prev = 'custom';
@@ -800,9 +887,9 @@ function readFertilizerFromRow(row) {
     };
 }
 
-function deleteCustomFertilizerFromDB(name, event) {
+async function deleteCustomFertilizerFromDB(name, event) {
     if (event) event.stopPropagation();
-    if (!confirm(t('deleteCustomFertConfirm', { name }))) return;
+    if (!(await askDialog(t('deleteCustomFertConfirm', { name }), { ok: 'remove', danger: true }))) return;
     const db = getCustomFertilizersDB();
     delete db[name];
     setCustomFertilizersDB(db);
@@ -902,7 +989,7 @@ function parseFormNumber(raw) {
     return parseFloat(s.replace(',', '.'));
 }
 
-function saveFertForm(encodedEditName) {
+async function saveFertForm(encodedEditName) {
     const editName = encodedEditName ? decodeURIComponent(encodedEditName) : '';
     const msg = document.getElementById('cfMsg');
     const fail = text => { msg.textContent = text; return false; };
@@ -933,7 +1020,7 @@ function saveFertForm(encodedEditName) {
     d.name = name;
 
     const db = getCustomFertilizersDB();
-    if (db[name] && name !== editName && !confirm(t('overwriteCustomFert', { name }))) return;
+    if (db[name] && name !== editName && !(await askDialog(t('overwriteCustomFert', { name }), { ok: 'replace' }))) return;
     if (editName && editName !== name) delete db[editName];
     db[name] = d;
     if (!setCustomFertilizersDB(db)) return fail(t('alertSaveFail'));
@@ -1395,7 +1482,7 @@ function copyResults(listId, titleKey) {
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(textToCopy).then(() => {
-            alert(t('alertCopied'));
+            toast(t('alertCopied'));
         }).catch(() => {
             fallbackCopy(textToCopy);
         });
@@ -1418,7 +1505,8 @@ function fallbackCopy(text) {
         ok = false;
     }
     document.body.removeChild(textArea);
-    alert(ok ? t('alertCopied') : t('alertCopyFail'));
+    if (ok) toast(t('alertCopied'));
+    else notify(t('alertCopyFail'));
 }
 
 function exportReport() {
@@ -2165,8 +2253,8 @@ window.onload = function () {
             if (h && /\/$/.test(h)) a.setAttribute('href', h + 'index.html');
         });
     }
-    importSharedHash();
     initTable();
+    importSharedHash();
     $('logWhen').value = nowLocalInput();
     registerServiceWorker();
     lastTankVolume = document.getElementById('tankVolume').value;
@@ -2348,24 +2436,24 @@ function changeLogSystem(id) {
     if (!logSystems.some(s => s.id === id)) return;
     activeLogSystemId = id; saveLogSystems(); renderLogSystems(); renderLog();
 }
-function addLogSystem() {
-    const name = prompt(logUiText('newSystemPrompt'), '');
+async function addLogSystem() {
+    const name = await askDialog(logUiText('newSystemPrompt'), { kind: 'input', ok: 'save' });
     if (name === null) return;
     const clean = name.trim().slice(0, 60);
     if (!clean) return;
     const system = { id: 'system-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: clean, entries: [] };
     logSystems.push(system); activeLogSystemId = system.id; saveLogSystems(); renderLogSystems(); renderLog();
 }
-function renameLogSystem() {
+async function renameLogSystem() {
     const system = activeLogSystem(); if (!system) return;
-    const name = prompt(logUiText('renameSystemPrompt'), logSystemDisplayName(system));
+    const name = await askDialog(logUiText('renameSystemPrompt'), { kind: 'input', ok: 'save', value: logSystemDisplayName(system) });
     if (name === null) return;
     const clean = name.trim().slice(0, 60); if (!clean) return;
     system.name = clean; saveLogSystems(); renderLogSystems();
 }
-function deleteLogSystem() {
-    if (logSystems.length < 2) { alert(logUiText('keepOneSystem')); return; }
-    const system = activeLogSystem(); if (!system || !confirm(logUiText('deleteSystemConfirm') + ' "' + system.name + '"?')) return;
+async function deleteLogSystem() {
+    if (logSystems.length < 2) { notify(logUiText('keepOneSystem')); return; }
+    const system = activeLogSystem(); if (!system || !(await askDialog(logUiText('deleteSystemConfirm') + ' "' + logSystemDisplayName(system) + '"', { ok: 'remove', danger: true }))) return;
     logSystems = logSystems.filter(s => s.id !== system.id); activeLogSystemId = logSystems[0].id;
     saveLogSystems(); renderLogSystems(); renderLog();
 }
@@ -2424,9 +2512,9 @@ function deleteLogEntry(i) {
     renderLog();
 }
 
-function clearLog() {
+async function clearLog() {
     if (!getLog().length) return;
-    if (confirm(t('logClearConfirm'))) { setLog([]); renderLog(); }
+    if (await askDialog(t('logClearConfirm'), { ok: 'clear', danger: true })) { setLog([]); renderLog(); }
 }
 
 function fmtLogDate(str, withTime) {
@@ -2532,8 +2620,9 @@ function shareRecipe() {
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const url = location.href.split('#')[0] + '#r=' + b64;
     const done = () => toast(t('shareCopied'));
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => window.prompt(t('sharePrompt'), url));
-    else window.prompt(t('sharePrompt'), url);
+    const manual = () => askDialog(t('sharePrompt'), { kind: 'link', value: url });
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, manual);
+    else manual();
 }
 
 function importSharedHash() {
@@ -2554,10 +2643,14 @@ function importSharedHash() {
             return o;
         });
         const acid = readSharedAcid(p.a);
-        if (confirm(t('shareImport'))) {
-            localStorage.setItem('hydro_calc_data', JSON.stringify(d));
-            if (acid) localStorage.setItem('hydro_acid', JSON.stringify(acid));
-        }
+        askDialog(t('shareImport'), { ok: 'load' }).then(ok => {
+            if (!ok) return;
+            try {
+                localStorage.setItem('hydro_calc_data', JSON.stringify(d));
+                if (acid) localStorage.setItem('hydro_acid', JSON.stringify(acid));
+                location.reload();         // the page was built from the old data
+            } catch (e) { notify(t('alertSaveFail')); }
+        });
     } catch (e) { /* ignore a malformed link */ }
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
