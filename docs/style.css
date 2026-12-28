@@ -2576,3 +2576,9 @@ html body .preset-dd .preset-opt[aria-selected="true"] { background: var(--accen
     html body .app-header #headerTotalEc, html body .app-header #headerTotalPh { font-size: 1.1rem; }
     html body .app-header .readouts .readout .readout-label[data-tip]::after { display: none; }
 }
+
+/* Support button above the footer */
+.support-row { text-align: center; margin: 18px 16px 10px; }
+.support-btn { display: inline-block; padding: 12px 22px; border: 1px solid #b9e1c7; border-radius: 999px; background: #eef8f1; color: #0f4d2c; font-weight: 700; font-size: 15px; text-decoration: none; }
+.support-btn:hover { background: #e3f6e9; }
+:root[data-theme="dark"] .support-btn { background: #182d1f; border-color: #2d533a; color: #d3f4e2; box-shadow: 0 0 22px rgba(46,214,132,.22); }
