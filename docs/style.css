@@ -2599,3 +2599,6 @@ html body .preset-dd .preset-opt[aria-selected="true"] { background: var(--accen
 :root[data-theme="dark"] .ask-overlay { background: rgba(0,0,0,.62); }
 :root[data-theme="dark"] .ask-overlay .btn-danger-action { color: #1a0f0e; }
 @media (max-width: 420px) { .ask-card .modal-buttons button { flex: 1 1 0; } }
+
+/* ---------- 2.28.1: recipe table heading was stuck to a frame in the dark theme ---------- */
+:root[data-theme="dark"] body #mainResults > .result { border: 0 !important; background: transparent !important; box-shadow: none !important; }
