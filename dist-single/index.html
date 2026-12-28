@@ -3,7 +3,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="665519d465" name="app-build"/><meta content="2.25.0" name="app-version"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="71bada63c9" name="app-build"/><meta content="2.26.0" name="app-version"/>
 <title id="pageTitle">Калькулятор гідропоніки (EC &amp; pH) — наважки добрив, pH, EC</title>
 <meta content="Безкоштовний калькулятор гідропоніки: наважки добрив на бак, EC, pH і кислота. Овочі, ягоди, зелень і власні культури." id="metaDesc" name="description"/>
 <meta content="калькулятор гідропоніки, гідропоніка, EC, pH, розрахунок добрив, живильний розчин, hydroponics calculator, nutrient solution, Kristalon, кальцієва селітра" name="keywords"/>
@@ -2578,6 +2578,40 @@ html body .preset-dd .preset-opt:hover, html body .preset-dd .preset-opt:focus-v
 html body .preset-dd .preset-opt[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 :root[data-theme="dark"] .preset-list { box-shadow: 0 0 28px rgba(46,214,132,.2), 0 18px 40px rgba(0,0,0,.6); }
 .dcard:has(.preset-dd.open) { position: relative; z-index: 40; overflow: visible; }
+
+/* ---------- 2.26.0: compact header on phones ---------- */
+@media (max-width: 640px) {
+    html body .app-header .app-header-inner { padding-bottom: 68px; gap: 8px; }
+    html body .app-header .brand-logo, html body .app-header .brand-logo svg { width: 36px; height: 36px; }
+    html body .app-header h1 { font-size: 1.08rem; }
+    html body .app-header-inner > div[style] { width: 100%; gap: 6px !important; }
+    html body .app-header .header-social-links { display: flex; gap: 6px; }
+    html body .app-header .header-social-link { width: 38px; height: 38px; }
+    html body .app-header #langDropdown .dropdown-selected { height: 38px; padding: 0 9px; gap: 6px; }
+    html body .app-header #currentLangName { display: none; }
+    html body .app-header #langList { left: 0; right: auto; }
+    html body .app-header .hdr-tools { display: contents; }
+    html body .app-header .ec-dropdown .dropdown-selected { height: 38px; min-width: 88px; padding: 0 9px; }
+    html body .app-header .hdr-tools .btn-share { width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0; margin-left: auto; font-size: 0; }
+    html body .app-header .hdr-tools .btn-share::before { content: "🔗"; font-size: 16px; }
+    html body .app-header .readouts { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+    html body .app-header .readouts .readout { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding: 4px 10px; }
+    html body .app-header .readouts .readout .readout-label { display: inline-flex; align-items: center; font-size: 0; }
+    html body .app-header .readouts .readout .readout-label::before { content: "EC"; font-size: 12px; }
+    html body .app-header .readouts #headerPhBox .readout-label::before { content: "pH"; text-transform: none; }
+    html body .app-header .readouts .readout .readout-value { flex-wrap: nowrap; font-size: 1.25rem; }
+    html body .app-header #headerTotalEc, html body .app-header #headerTotalPh { font-size: 1.35rem; }
+    html body .app-header .readouts .readout .readout-unit { font-size: 11px; }
+    html body .app-header .readouts #headerPhBox .readout-unit { display: none; }
+    html body .app-header .readouts .theme-card { width: 44px; min-height: 44px; padding: 0; }
+    html body .app-header .readouts .theme-card .readout-label { display: none; }
+}
+@media (max-width: 374px) {
+    html body .app-header .hdr-tools .hdr-ecunit[data-tip]::after { display: none; }   /* the hint icon does not fit */
+    html body .app-header .readouts .readout { padding: 4px 7px; gap: 4px; }
+    html body .app-header #headerTotalEc, html body .app-header #headerTotalPh { font-size: 1.1rem; }
+    html body .app-header .readouts .readout .readout-label[data-tip]::after { display: none; }
+}
 </style>
 
 
@@ -2585,7 +2619,7 @@ html body .preset-dd .preset-opt[aria-selected="true"] { background: var(--accen
 
 <script>window.__LANG__="uk";window.__ROOT__="";</script>
 
-<meta content="-4BlIIn9srEIcuTULZzLo9UDBr5Sv9FD7X2i005vtII" name="google-site-verification"/><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Калькулятор гідропоніки", "description": "Безкоштовний калькулятор гідропоніки: наважки добрив на бак, EC, pH і кислота. Овочі, ягоди, зелень і власні культури.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "inLanguage": "uk", "offers": {"@type": "Offer", "price": "0"}, "softwareVersion": "2.25.0"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "uk", "mainEntity": [{"@type": "Question", "name": "Який EC потрібен для гідропоніки?", "acceptedAnswer": {"@type": "Answer", "text": "Розсада — 0,8–1,2 mS/см, салат і зелень — 1,2–1,8, томати, огірки та перець у плодоношенні — 2,0–3,0. Починайте з нижчих значень і підвищуйте за станом рослин, завжди перевіряючи кондуктометром."}}, {"@type": "Question", "name": "Який pH потрібен розчину?", "acceptedAnswer": {"@type": "Answer", "text": "Для більшості культур — 5,5–6,5. У цьому діапазоні рослини краще засвоюють поживні елементи. pH «пливе» щодня, тож перевіряйте його і підкисляйте або підлужуйте малими порціями."}}, {"@type": "Question", "name": "Навіщо потрібні баки A і B?", "acceptedAnswer": {"@type": "Answer", "text": "У концентрованому вигляді кальцій утворює нерозчинний осад із сульфатами та фосфатами (гіпс, фосфат кальцію). Тому кальцієву селітру тримають у баку A, а сульфати й фосфати — у баку B, а змішують їх лише в розведеному робочому розчині."}}, {"@type": "Question", "name": "Як дізнатися лужність (KH) води?", "acceptedAnswer": {"@type": "Answer", "text": "Використайте акваріумний тест KH або запитайте протокол аналізу води у водоканалі. Для водопровідної води типово 100–250 мг/л CaCO₃ (приблизно 6–14 °dH). Від лужності залежить, скільки кислоти потрібно для потрібного pH."}}, {"@type": "Question", "name": "Як часто міняти живильний розчин?", "acceptedAnswer": {"@type": "Answer", "text": "Зазвичай раз на 1–2 тижні. Між замінами доливайте воду: якщо EC росте — рослини п'ють більше води, ніж солей, і потрібна лише вода; якщо EC падає — додайте добрива. Вкладка «EC» підкаже кількості."}}, {"@type": "Question", "name": "Чим відрізняються mS/см, µS/см і ppm?", "acceptedAnswer": {"@type": "Answer", "text": "1 mS/см = 1000 µS/см. TDS-прилади показують ppm: 1 mS/см ≈ 500 ppm (шкала NaCl) або ≈ 700 ppm (шкала KCl) — подивіться в інструкції приладу. У шапці калькулятора можна обрати свою одиницю."}}]}</script></head>
+<meta content="-4BlIIn9srEIcuTULZzLo9UDBr5Sv9FD7X2i005vtII" name="google-site-verification"/><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Калькулятор гідропоніки", "description": "Безкоштовний калькулятор гідропоніки: наважки добрив на бак, EC, pH і кислота. Овочі, ягоди, зелень і власні культури.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "inLanguage": "uk", "offers": {"@type": "Offer", "price": "0"}, "softwareVersion": "2.26.0"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "uk", "mainEntity": [{"@type": "Question", "name": "Який EC потрібен для гідропоніки?", "acceptedAnswer": {"@type": "Answer", "text": "Розсада — 0,8–1,2 mS/см, салат і зелень — 1,2–1,8, томати, огірки та перець у плодоношенні — 2,0–3,0. Починайте з нижчих значень і підвищуйте за станом рослин, завжди перевіряючи кондуктометром."}}, {"@type": "Question", "name": "Який pH потрібен розчину?", "acceptedAnswer": {"@type": "Answer", "text": "Для більшості культур — 5,5–6,5. У цьому діапазоні рослини краще засвоюють поживні елементи. pH «пливе» щодня, тож перевіряйте його і підкисляйте або підлужуйте малими порціями."}}, {"@type": "Question", "name": "Навіщо потрібні баки A і B?", "acceptedAnswer": {"@type": "Answer", "text": "У концентрованому вигляді кальцій утворює нерозчинний осад із сульфатами та фосфатами (гіпс, фосфат кальцію). Тому кальцієву селітру тримають у баку A, а сульфати й фосфати — у баку B, а змішують їх лише в розведеному робочому розчині."}}, {"@type": "Question", "name": "Як дізнатися лужність (KH) води?", "acceptedAnswer": {"@type": "Answer", "text": "Використайте акваріумний тест KH або запитайте протокол аналізу води у водоканалі. Для водопровідної води типово 100–250 мг/л CaCO₃ (приблизно 6–14 °dH). Від лужності залежить, скільки кислоти потрібно для потрібного pH."}}, {"@type": "Question", "name": "Як часто міняти живильний розчин?", "acceptedAnswer": {"@type": "Answer", "text": "Зазвичай раз на 1–2 тижні. Між замінами доливайте воду: якщо EC росте — рослини п'ють більше води, ніж солей, і потрібна лише вода; якщо EC падає — додайте добрива. Вкладка «EC» підкаже кількості."}}, {"@type": "Question", "name": "Чим відрізняються mS/см, µS/см і ppm?", "acceptedAnswer": {"@type": "Answer", "text": "1 mS/см = 1000 µS/см. TDS-прилади показують ppm: 1 mS/см ≈ 500 ppm (шкала NaCl) або ≈ 700 ppm (шкала KCl) — подивіться в інструкції приладу. У шапці калькулятора можна обрати свою одиницю."}}]}</script></head>
 <body>
 <header class="app-header">
 <div class="app-header-inner">
@@ -3428,7 +3462,7 @@ html body .preset-dd .preset-opt[aria-selected="true"] { background: var(--accen
 <div class="app-author" data-i18n="authorLine">Автор калькулятора — Вільям</div>
 <nav class="lang-links" aria-label="Languages"><a href="#" onclick="selectLang('uk');return false" hreflang="uk">Українська</a> <a href="#" onclick="selectLang('ru');return false" hreflang="ru">Русский</a> <a href="#" onclick="selectLang('en');return false" hreflang="en">English</a> <a href="#" onclick="selectLang('fr');return false" hreflang="fr">Français</a> <a href="#" onclick="selectLang('de');return false" hreflang="de">Deutsch</a> <a href="#" onclick="selectLang('es');return false" hreflang="es">Español</a></nav>
 <div class="foot-bar">
-<div class="foot-left"><span class="foot-name" data-i18n="mainTitle">Калькулятор гідропоніки</span><div class="app-version" id="appVersion"><span data-i18n="versionLabel">Версія</span> <span class="app-version-num">2.25.0</span>
+<div class="foot-left"><span class="foot-name" data-i18n="mainTitle">Калькулятор гідропоніки</span><div class="app-version" id="appVersion"><span data-i18n="versionLabel">Версія</span> <span class="app-version-num">2.26.0</span>
 <button class="update-btn" data-i18n="updBtn" hidden="" id="updateBtn" onclick="checkForUpdate()" type="button">🔄 Перевірити оновлення</button>
 <span aria-live="polite" class="update-msg" id="updateMsg" role="status"></span></div></div>
 <div class="foot-mid" data-i18n="dashTagline">Ваш надійний помічник у гідропоніці</div>

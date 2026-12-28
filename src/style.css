@@ -2542,3 +2542,37 @@ html body .preset-dd .preset-opt:hover, html body .preset-dd .preset-opt:focus-v
 html body .preset-dd .preset-opt[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 :root[data-theme="dark"] .preset-list { box-shadow: 0 0 28px rgba(46,214,132,.2), 0 18px 40px rgba(0,0,0,.6); }
 .dcard:has(.preset-dd.open) { position: relative; z-index: 40; overflow: visible; }
+
+/* ---------- 2.26.0: compact header on phones ---------- */
+@media (max-width: 640px) {
+    html body .app-header .app-header-inner { padding-bottom: 68px; gap: 8px; }
+    html body .app-header .brand-logo, html body .app-header .brand-logo svg { width: 36px; height: 36px; }
+    html body .app-header h1 { font-size: 1.08rem; }
+    html body .app-header-inner > div[style] { width: 100%; gap: 6px !important; }
+    html body .app-header .header-social-links { display: flex; gap: 6px; }
+    html body .app-header .header-social-link { width: 38px; height: 38px; }
+    html body .app-header #langDropdown .dropdown-selected { height: 38px; padding: 0 9px; gap: 6px; }
+    html body .app-header #currentLangName { display: none; }
+    html body .app-header #langList { left: 0; right: auto; }
+    html body .app-header .hdr-tools { display: contents; }
+    html body .app-header .ec-dropdown .dropdown-selected { height: 38px; min-width: 88px; padding: 0 9px; }
+    html body .app-header .hdr-tools .btn-share { width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0; margin-left: auto; font-size: 0; }
+    html body .app-header .hdr-tools .btn-share::before { content: "🔗"; font-size: 16px; }
+    html body .app-header .readouts { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+    html body .app-header .readouts .readout { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding: 4px 10px; }
+    html body .app-header .readouts .readout .readout-label { display: inline-flex; align-items: center; font-size: 0; }
+    html body .app-header .readouts .readout .readout-label::before { content: "EC"; font-size: 12px; }
+    html body .app-header .readouts #headerPhBox .readout-label::before { content: "pH"; text-transform: none; }
+    html body .app-header .readouts .readout .readout-value { flex-wrap: nowrap; font-size: 1.25rem; }
+    html body .app-header #headerTotalEc, html body .app-header #headerTotalPh { font-size: 1.35rem; }
+    html body .app-header .readouts .readout .readout-unit { font-size: 11px; }
+    html body .app-header .readouts #headerPhBox .readout-unit { display: none; }
+    html body .app-header .readouts .theme-card { width: 44px; min-height: 44px; padding: 0; }
+    html body .app-header .readouts .theme-card .readout-label { display: none; }
+}
+@media (max-width: 374px) {
+    html body .app-header .hdr-tools .hdr-ecunit[data-tip]::after { display: none; }   /* the hint icon does not fit */
+    html body .app-header .readouts .readout { padding: 4px 7px; gap: 4px; }
+    html body .app-header #headerTotalEc, html body .app-header #headerTotalPh { font-size: 1.1rem; }
+    html body .app-header .readouts .readout .readout-label[data-tip]::after { display: none; }
+}
