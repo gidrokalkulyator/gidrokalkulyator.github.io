@@ -2605,3 +2605,17 @@ html body .preset-dd .preset-opt[aria-selected="true"] { background: var(--accen
 
 /* illustrated crop icons */
 .ci-ico svg { display: block; width: 1.45em; height: 1.45em; }
+
+/* temporary New Year header */
+.ny-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ny-garland { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-around; border-top: 2px solid rgba(255,255,255,.3); }
+.ny-garland i { width: 7px; height: 11px; margin-top: 1px; border-radius: 50%; color: #ff5a5f; background: currentColor; box-shadow: 0 0 9px 2px currentColor; animation: ny-blink 1.8s infinite alternate; }
+.ny-garland i:nth-child(4n+2) { color: #ffd166; animation-delay: .45s; }
+.ny-garland i:nth-child(4n+3) { color: #4dd4ff; animation-delay: .9s; }
+.ny-garland i:nth-child(4n) { color: #6ff0a0; animation-delay: 1.35s; }
+.ny-garland i:nth-child(even) { margin-top: 5px; }
+.ny-decor b { position: absolute; top: -16px; color: #fff; opacity: .55; font-weight: 400; animation: ny-snow linear infinite; }
+.ny-title::after { content: " \1F384"; }
+@keyframes ny-blink { to { opacity: .35; } }
+@keyframes ny-snow { from { top: -16px; transform: rotate(0); } to { top: 100%; transform: rotate(240deg); } }
+@media (prefers-reduced-motion: reduce) { .ny-garland i { animation: none; } .ny-decor b { display: none; } }

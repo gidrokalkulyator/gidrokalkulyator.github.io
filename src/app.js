@@ -3701,3 +3701,23 @@ window.addEventListener('load', () => setTimeout(() => {
     sel.after(dd);
     paint();
 })();
+
+// Temporary New Year header: 1 December to 14 January, then it switches itself off.
+(function () {
+    const now = new Date(), m = now.getMonth();
+    const header = document.querySelector('.app-header');
+    if (!header || !(m === 11 || (m === 0 && now.getDate() <= 14))) return;
+    const box = document.createElement('div');
+    box.className = 'ny-decor';
+    box.setAttribute('aria-hidden', 'true');
+    let html = '<div class="ny-garland">';
+    for (let i = 0; i < 24; i++) html += '<i></i>';
+    html += '</div>';
+    for (let i = 0; i < 28; i++) {
+        html += `<b style="left:${(i * 37) % 100}%;animation-delay:-${(i * 7) % 11}s;animation-duration:${7 + i % 5}s;font-size:${8 + i % 4 * 3}px">\u2744</b>`;
+    }
+    box.innerHTML = html;
+    header.prepend(box);
+    const h1 = header.querySelector('h1');
+    if (h1) h1.classList.add('ny-title');
+})();
