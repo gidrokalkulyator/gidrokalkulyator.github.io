@@ -3714,7 +3714,7 @@ window.addEventListener('load', () => setTimeout(() => {
     for (let i = 0; i < 24; i++) html += '<i></i>';
     html += '</div>';
     for (let i = 0; i < 28; i++) {
-        html += `<b style="left:${(i * 37) % 100}%;animation-delay:-${(i * 7) % 11}s;animation-duration:${7 + i % 5}s;font-size:${8 + i % 4 * 3}px">\u2744</b>`;
+        html += `<b style="left:${2 + (i * 37) % 90}%;animation-delay:-${(i * 7) % 11}s;animation-duration:${7 + i % 5}s;font-size:${8 + i % 4 * 3}px">\u2744</b>`;
     }
     box.innerHTML = html;
     header.prepend(box);
