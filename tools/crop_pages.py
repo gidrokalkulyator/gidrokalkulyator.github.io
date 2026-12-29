@@ -200,6 +200,7 @@ SCRIPT = ('<script>(function(){var d=document.documentElement,k="hydro_theme";'
           'b.onclick=function(){var n=dark()?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem(k,n)}catch(e){}paint()};'
           'paint();document.querySelector("main").prepend(b)})})()</script>')
 
+STYLE += '.ico svg{width:52px;height:52px}.h-ico svg{width:1.5em;height:1.5em;vertical-align:-.4em}'
 CSS = '<style>' + STYLE + '</style>' + SCRIPT
 
 
@@ -268,6 +269,10 @@ WHY = {
 }
 
 
+# shaded illustrations instead of emoji
+ICONS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'crop_icons.json'), encoding='utf-8'))
+
+
 def profile_html(lang, key, d):
     t, esc = T[lang], html.escape
     label = d['label'].split(':', 1)[-1].strip() if ':' in d['label'] else d['label'].split(' ', 1)[-1]
@@ -326,13 +331,13 @@ def build(out, site, version, write):
             up = '../../'                       # crops/<slug>/ -> language root
             nav = '<nav><a href="%s">%s</a><a href="../">%s</a></nav>' % (up, t['calc'], t['all'])
             body = '%s%s<h1>%s %s</h1><p>%s</p>%s<section><h2>%s</h2><ol>%s</ol><p class="mut">%s</p></section>%s' % (
-                nav, languages(up + ('../' if prefix else ''), 'crops/%s/' % slug), icon, t['h1'] % gen, note,
+                nav, languages(up + ('../' if prefix else ''), 'crops/%s/' % slug), '<span class="h-ico">%s</span>' % ICONS.get(slug, icon), t['h1'] % gen, note,
                 ''.join(profile_html(lang, k, data[lang, k]) for k in profiles).replace('{calc}', up)
                 + '<details class="why"><summary>%s</summary><div>%s</div></details>' % WHY[lang],
                 t['mix'], ''.join('<li>%s</li>' % x for x in t['steps']), t['warn'], nav)
             write(os.path.join(out, prefix + 'crops', slug, 'index.html'),
                   shell(site, lang, 'crops/%s/' % slug, t['title'] % gen, t['desc'] % gen, body, version))
-        items = ''.join('<li><a href="%s/"><span class="ico" aria-hidden="true">%s</span>%s</a></li>' % (slug, c[1], info(slug, lang)[0]) for slug, c in CROPS.items())
+        items = ''.join('<li><a href="%s/"><span class="ico" aria-hidden="true">%s</span>%s</a></li>' % (slug, ICONS.get(slug, c[1]), info(slug, lang)[0]) for slug, c in CROPS.items())
         body = '<nav><a href="../">%s</a></nav>%s<h1>%s</h1><p>%s</p><ul class="list">%s</ul>' % (
             t['calc'], languages('../' + ('../' if prefix else ''), 'crops/'), t['idx'], t['idxd'], items)
         write(os.path.join(out, prefix + 'crops', 'index.html'), shell(site, lang, 'crops/', t['idx'], t['idxd'], body, version))
