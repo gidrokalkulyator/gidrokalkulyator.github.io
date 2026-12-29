@@ -299,6 +299,30 @@ def profile_html(lang, key, d):
 SUPPORT = {'uk': '💚 Підтримати проєкт', 'ru': '💚 Поддержать проект', 'en': '💚 Support the project', 'fr': '💚 Soutenir le projet', 'de': '💚 Projekt unterstützen', 'es': '💚 Apoyar el proyecto'}
 
 
+# used when the full title would be cut off in search results
+SHORT = {'en': '%s: hydroponic nutrient recipe', 'fr': 'Solution hydroponique pour %s', 'de': 'Nährlösung für %s: Rezept',
+         'es': 'Solución nutritiva para %s: dosis', 'uk': 'Розчин для %s на гідропоніці', 'ru': 'Раствор для %s на гидропонике'}
+
+
+def page_title(lang, gen):
+    full = T[lang]['title'] % gen
+    if len(full) <= 65:
+        return full
+    short = SHORT[lang] % gen
+    return short[0].upper() + short[1:]
+
+
+def breadcrumbs(site, lang, slug, name):
+    """Structured data: calculator > all crops > this plant."""
+    if not site:
+        return ''
+    root = site.rstrip('/') + '/' + LANGS[lang]
+    items = [(T[lang]['calc'], root), (T[lang]['all'], root + 'crops/'), (name, root + 'crops/%s/' % slug)]
+    data = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i, 'name': n, 'item': u} for i, (n, u) in enumerate(items, 1)]}
+    return '<script type="application/ld+json">%s</script>' % json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
+
+
 def shell(site, lang, path, title, desc, body, version):
     esc = lambda s: html.escape(s, quote=True)
     head = ''
@@ -336,7 +360,8 @@ def build(out, site, version, write):
                 + '<details class="why"><summary>%s</summary><div>%s</div></details>' % WHY[lang],
                 t['mix'], ''.join('<li>%s</li>' % x for x in t['steps']), t['warn'], nav)
             write(os.path.join(out, prefix + 'crops', slug, 'index.html'),
-                  shell(site, lang, 'crops/%s/' % slug, t['title'] % gen, t['desc'] % gen, body, version))
+                  shell(site, lang, 'crops/%s/' % slug, page_title(lang, gen), t['desc'] % gen,
+                        body + breadcrumbs(site, lang, slug, name), version))
         items = ''.join('<li><a href="%s/"><span class="ico" aria-hidden="true">%s</span>%s</a></li>' % (slug, ICONS.get(slug, c[1]), info(slug, lang)[0]) for slug, c in CROPS.items())
         body = '<nav><a href="../">%s</a></nav>%s<h1>%s</h1><p>%s</p><ul class="list">%s</ul>' % (
             t['calc'], languages('../' + ('../' if prefix else ''), 'crops/'), t['idx'], t['idxd'], items)
