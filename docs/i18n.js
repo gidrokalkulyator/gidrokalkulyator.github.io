@@ -2091,3 +2091,40 @@ const i18nFixes220 = {
     }
 };
 Object.keys(i18nFixes220).forEach(lang => Object.assign(i18n[lang], i18nFixes220[lang]));
+
+// Acid in the recipe
+const i18nAcidFit = {
+ "uk": {
+  "acidFitBtn": "Врахувати в рецепті: кислота дає {el} ≈{mg} мг/л",
+  "acidFitDone": "Рецепт перераховано з урахуванням кислоти. Таблиця показує лише добрива. Після зміни кислоти, води чи бака натисніть кнопку знову.",
+  "acidFitSame": "Норми не змінилися: цими добривами врахувати кислоту точніше не вийде."
+ },
+ "ru": {
+  "acidFitBtn": "Учесть в рецепте: кислота даёт {el} ≈{mg} мг/л",
+  "acidFitDone": "Рецепт пересчитан с учётом кислоты. Таблица показывает только удобрения. После смены кислоты, воды или бака нажмите кнопку снова.",
+  "acidFitSame": "Нормы не изменились: этими удобрениями учесть кислоту точнее не получится."
+ },
+ "en": {
+  "acidFitBtn": "Count in the recipe: acid adds {el} ≈{mg} mg/L",
+  "acidFitDone": "Recipe recalculated with the acid. The table shows fertilizers only. Press the button again after changing acid, water or tank.",
+  "acidFitSame": "Rates unchanged: these fertilizers cannot account for the acid any better."
+ },
+ "fr": {
+  "acidFitBtn": "Inclure dans la recette : l’acide apporte {el} ≈{mg} mg/L",
+  "acidFitDone": "Recette recalculée avec l’acide. Le tableau n’affiche que les engrais. Réappuyez après tout changement d’acide, d’eau ou de cuve.",
+  "acidFitSame": "Doses inchangées : ces engrais ne permettent pas de mieux compenser l’acide."
+ },
+ "de": {
+  "acidFitBtn": "Im Rezept berücksichtigen: Säure liefert {el} ≈{mg} mg/L",
+  "acidFitDone": "Rezept mit Säure neu berechnet. Die Tabelle zeigt nur Dünger. Nach Änderung von Säure, Wasser oder Tank erneut drücken.",
+  "acidFitSame": "Dosierungen unverändert: mit diesen Düngern lässt sich die Säure nicht besser ausgleichen."
+ },
+ "es": {
+  "acidFitBtn": "Incluir en la receta: el ácido aporta {el} ≈{mg} mg/L",
+  "acidFitDone": "Receta recalculada con el ácido. La tabla muestra solo fertilizantes. Vuelva a pulsar si cambia el ácido, el agua o el depósito.",
+  "acidFitSame": "Dosis sin cambios: estos fertilizantes no permiten compensar mejor el ácido."
+ }
+};
+Object.keys(i18nAcidFit).forEach(lang => Object.assign(i18n[lang], i18nAcidFit[lang]));
+Object.entries({"uk": ["Кислота дає {el} ≈{mg} мг/л, а ціль {target}. Обрати азотну кислоту", "Кислота дає {el} ≈{mg} мг/л, а ціль {target}: рецептом це не компенсувати."], "ru": ["Кислота даёт {el} ≈{mg} мг/л, а цель {target}. Выбрать азотную кислоту", "Кислота даёт {el} ≈{mg} мг/л, а цель {target}: рецептом это не компенсировать."], "en": ["Acid adds {el} ≈{mg} mg/L, target is {target}. Switch to nitric acid", "Acid adds {el} ≈{mg} mg/L, target is {target}: the recipe cannot offset it."], "fr": ["L’acide apporte {el} ≈{mg} mg/L, cible {target}. Choisir l’acide nitrique", "L’acide apporte {el} ≈{mg} mg/L, cible {target} : la recette ne peut pas compenser."], "de": ["Säure liefert {el} ≈{mg} mg/L, Ziel {target}. Salpetersäure wählen", "Säure liefert {el} ≈{mg} mg/L, Ziel {target}: das Rezept kann das nicht ausgleichen."], "es": ["El ácido aporta {el} ≈{mg} mg/L, objetivo {target}. Elegir ácido nítrico", "El ácido aporta {el} ≈{mg} mg/L, objetivo {target}: la receta no puede compensarlo."]}).forEach(([lang, [p, other]]) => Object.assign(i18n[lang], { acidFitOverP: p, acidFitOver: other }));
+Object.entries({"uk": "Увага: {list} тепер значно нижче цілі. Додайте добриво з цим елементом або поверніть попередні норми.", "ru": "Внимание: {list} теперь заметно ниже цели. Добавьте удобрение с этим элементом или верните прежние нормы.", "en": "Warning: {list} is now well below target. Add a fertilizer with it or restore the previous rates.", "fr": "Attention : {list} est maintenant bien sous la cible. Ajoutez un engrais adapté ou rétablissez les doses.", "de": "Achtung: {list} liegt jetzt deutlich unter dem Ziel. Passenden Dünger ergänzen oder alte Dosierung wiederherstellen.", "es": "Atención: {list} queda muy por debajo del objetivo. Añada un fertilizante o recupere las dosis anteriores."}).forEach(([lang, text]) => { i18n[lang].acidFitLowMacro = text; });
