@@ -1370,7 +1370,7 @@ const FIT_ELEMENTS = [
     { key: 'cu', label: 'Cu', w: 0.3 }, { key: 'mo', label: 'Mo', w: 0.3 }
 ];
 
-function autoFitNorms() {
+function autoFitNorms(acid) {
     const note = document.getElementById('autoFitNote');
     const show = text => { note.textContent = text; note.style.display = 'block'; };
     const te = getTargetElementsBase();
@@ -1378,6 +1378,8 @@ function autoFitNorms() {
     const rowsEl = document.querySelectorAll('#fertilizersBody tr');
     // What the tap water already supplies is subtracted from the targets (mg/L -> mg/100 ml).
     const water = { ca: parseVal($('waterCa').value) / 10, mg: parseVal($('waterMg').value) / 10 };
+    // What the pH acid brings (mg/L) counts like an element already in the water.
+    if (acid && acid.element) (acid.element === 'n' ? ['n', 'no3'] : [acid.element]).forEach(k => { water[k] = (water[k] || 0) + acid.mgL / 10; });
     if (!ferts.length) return show(t('autoFitNoFerts'));
     const fit = Calc.fitRates(te, ferts, FIT_ELEMENTS, water);
     if (!fit.elements.length) {
@@ -2218,6 +2220,7 @@ function renderPhUx(ctx) {
 }
 
 function calculateAll() {
+    queueMicrotask(updateAcidFitButton);   // after the results below are redrawn
     document.getElementById('acidAlkUnit').dataset.prev = document.getElementById('acidAlkUnit').value;
     document.getElementById('acidAlkUnitText').textContent = alkUnitText();
     saveToStorage();
@@ -3721,3 +3724,67 @@ window.addEventListener('load', () => setTimeout(() => {
     const h1 = header.querySelector('h1');
     if (h1) h1.classList.add('ny-title');
 })();
+
+// pH tab: refit the recipe so the fertilizers give less of what the acid already brings.
+function acidContribution() {
+    const element = { phos: 'p', nitric: 'n', sulf: 's' }[$('acidType').value];
+    const preset = ACID_PRESETS[$('acidType').value];
+    const volume = parseVal($('tankVolume').value);
+    const curPh = parseVal($('curPh').value), targetPh = parseVal($('targetPh').value);
+    // Only for plain water: a finished solution already holds its fertilizers and may hold acid.
+    if (!element || phSample() !== 'water' || !(volume > 0) || !(targetPh > 0) || !(curPh > targetPh)) return null;
+    const ml = acidNeededMl(curPh, targetPh, volume), a = acidState();
+    if (!(ml > 0) || !(a.eqMl > 0) || !(getTargetElementsBase()[element] > 0)) return null;
+    const mgL = (ml * a.eqMl / preset.n) * preset.mass * 1000 / volume;
+    const target = getTargetElementsBase()[element] * 10;
+    // Acid alone above the target: no fertilizer rates can make up for that.
+    return { element, mgL, target, over: mgL >= target };
+}
+
+function updateAcidFitButton() {
+    const host = $('phCorrectionResult');
+    if (!host) return;
+    let button = $('acidFitBtn');
+    if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'acidFitBtn';
+        button.onclick = applyAcidToRecipe;
+        host.after(button);
+    }
+    const acid = acidContribution();
+    button.hidden = !acid;
+    if (!acid) return;
+    const key = !acid.over ? 'acidFitBtn' : (acid.element === 'p' ? 'acidFitOverP' : 'acidFitOver');
+    button.disabled = acid.over && acid.element !== 'p';
+    button.textContent = t(key, { el: acid.element.toUpperCase(), mg: acid.mgL.toFixed(0), target: acid.target.toFixed(0) });
+}
+
+function applyAcidToRecipe() {
+    const current = acidContribution();
+    if (current && current.over) {
+        if (current.element === 'p') { $('acidType').value = 'nitric'; applyAcidPreset(); calculateAll(); }
+        return;
+    }
+    const before = getFertilizersFromTable().map(f => f.norm);
+    let first = null;
+    // Less phosphate changes the acid dose a little, so fit again with the new dose.
+    for (let i = 0; i < 3; i++) {
+        const acid = acidContribution();
+        if (!acid || acid.over) break;
+        autoFitNorms(acid);
+        if (first === null) first = window.__autoFitUndo;
+    }
+    if (first === null) return;
+    window.__autoFitUndo = first;      // Undo returns to the rates from before the button
+    const changed = getFertilizersFromTable().some((f, i) => Math.abs(f.norm - before[i]) > 0.0005);
+    switchTab('recipe');
+    // Without a matching fertilizer the refit can starve another element: say so and offer the way back.
+    const targets = getTargetElementsBase(), ferts = getFertilizersFromTable(), acid = acidContribution();
+    const low = ['n', 'p', 'k', 'ca', 'mg'].filter(k => targets[k] > 0 && ferts.reduce((sum, f) => sum + f.norm * (f[k] || 0), 0)
+        + parseVal(($({ ca: 'waterCa', mg: 'waterMg' }[k] || '') || {}).value || 0) / 10
+        + (acid && acid.element === k ? acid.mgL / 10 : 0) < targets[k] * 0.75);
+    if (low.length) toast(t('acidFitLowMacro', { list: low.map(k => k.charAt(0).toUpperCase() + k.slice(1)).join(', ') }), { label: t('profileUndo'), run: undoAutoFitNorms });
+    else toast(t(changed ? 'acidFitDone' : 'acidFitSame'));
+    setTimeout(() => { const head = $('recipeHeaderTitle'); if (head) window.scrollTo(0, head.getBoundingClientRect().top + window.scrollY - 130); }, 60);   // after the tab has settled
+}

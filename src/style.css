@@ -2619,3 +2619,8 @@ html body .preset-dd .preset-opt[aria-selected="true"] { background: var(--accen
 @keyframes ny-blink { to { opacity: .35; } }
 @keyframes ny-snow { from { top: -16px; transform: rotate(0); } to { top: 100%; transform: rotate(240deg); } }
 @media (prefers-reduced-motion: reduce) { .ny-garland i { animation: none; } .ny-decor b { display: none; } }
+
+/* ---------- 2.33.0: count the acid in the recipe ---------- */
+html body button#acidFitBtn { display: block; width: 100%; min-height: 46px; margin: 12px 0; padding: 10px 14px; font: 600 14px/1.35 var(--font); color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; cursor: pointer; }
+html body button#acidFitBtn[hidden] { display: none; }
+html body button#acidFitBtn:disabled { cursor: default; color: var(--ink-2); background: transparent; border-color: var(--line-strong); }
