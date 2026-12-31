@@ -190,3 +190,12 @@ test('A/B: superphosphate warns about itself, not about a neighbour', () => {
     assert.deepEqual(w.map(x => x.code), ['self']);
     assert.equal(w[0].name, 'Superphosphate');
 });
+
+test('KHCO3 dose really reaches the target pH (closed carbonate system)', () => {
+    const alkEq = 0.002, curPh = 5.5, targetPh = 6.3, volume = 100;
+    const r = C.baseNeeded({ curPh, targetPh, volume, eqPerUnit: 1 / C.KHCO3_EQ_WEIGHT, bicarbonate: true, alkEq, pMmol: 0 });
+    const co2 = alkEq / Math.pow(10, curPh - C.PKA1);
+    const y = r.amount / C.KHCO3_EQ_WEIGHT / volume;     // eq/L added: bicarbonate, CO2 unchanged
+    near(C.PKA1 + Math.log10((alkEq + y) / co2), targetPh, 1e-9);
+    near(r.kMgL, y * C.K_MG_PER_EQ, 1e-6);
+});
