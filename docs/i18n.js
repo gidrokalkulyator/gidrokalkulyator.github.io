@@ -2,7 +2,13 @@
    when localStorage is blocked, and show script errors on screen instead of a blank page. */
 (function () {
     var ok = true;
-    try { window.localStorage.setItem('__t', '1'); window.localStorage.removeItem('__t'); } catch (e) { ok = false; }
+    try {
+        window.localStorage.setItem('__t', '1');
+        window.localStorage.removeItem('__t');
+    }
+    catch (e) {
+        ok = false;
+    }
     if (!ok) {
         var mem = {};
         var shim = {
@@ -11,11 +17,15 @@
             removeItem: function (k) { delete mem[k]; },
             clear: function () { mem = {}; }
         };
-        try { Object.defineProperty(window, 'localStorage', { value: shim, configurable: true }); } catch (e2) {}
+        try {
+            Object.defineProperty(window, 'localStorage', { value: shim, configurable: true });
+        }
+        catch (e2) { }
     }
     var shown = false;
     function banner(msg) {
-        if (shown || !document.body) return;
+        if (shown || !document.body)
+            return;
         shown = true;
         var d = document.createElement('div');
         d.className = 'script-error';
@@ -26,7 +36,6 @@
     window.addEventListener('error', function (e) { banner((e && e.message ? e.message : 'Script error') + (e && e.lineno ? ' (line ' + e.lineno + ')' : '')); });
     window.addEventListener('unhandledrejection', function (e) { banner(String(e && e.reason || 'Promise error')); });
 })();
-
 const i18n = {
     uk: {
         pageTitle: "Калькулятор гідропоніки (EC & pH)",
@@ -111,7 +120,6 @@ const i18n = {
         btnSaveModal: "Зберегти",
         btnDelModal: "Видалити",
         tooltipFertName: "Виберіть з бази добрив або введіть вручну",
-
     },
     ru: {
         pageTitle: "Калькулятор гидропоники (EC & pH)",
@@ -196,7 +204,6 @@ const i18n = {
         btnSaveModal: "Сохранить",
         btnDelModal: "Удалить",
         tooltipFertName: "Выберите из базы удобрений или введите вручную",
-
     },
     en: {
         pageTitle: "Hydroponics Calculator (EC & pH)",
@@ -281,7 +288,6 @@ const i18n = {
         btnSaveModal: "Save",
         btnDelModal: "Delete",
         tooltipFertName: "Select from fertilizer base or type manually",
-
     },
     fr: {
         pageTitle: "Calculateur d'hydroponie (EC & pH)",
@@ -366,7 +372,6 @@ const i18n = {
         btnSaveModal: "Enregistrer",
         btnDelModal: "Supprimer",
         tooltipFertName: "Sélectionner depuis la base ou saisir manuellement",
-
     },
     de: {
         pageTitle: "Hydroponik-Rechner (EC & pH)",
@@ -451,7 +456,6 @@ const i18n = {
         btnSaveModal: "Speichern",
         btnDelModal: "Löschen",
         tooltipFertName: "Aus Düngerbasis wählen oder manuell eingeben",
-
     },
     es: {
         pageTitle: "Calculadora de Hidroponía (EC & pH)",
@@ -538,7 +542,6 @@ const i18n = {
         tooltipFertName: "Seleccionar de base o escribir manualmente"
     }
 };
-
 const i18nExtra = {
     "uk": {
         "lblN": "N (загальний)",
@@ -596,7 +599,6 @@ const i18nExtra = {
         "phNorm": "pH знаходиться в нормі, корекція не потрібна.",
         "phAcid": "Потрібно знизити pH на <b>{diff}</b>. Додайте розчин <b>pH- Down (кислота)</b> орієнтовно: <b class=\"g\">{ml} мл</b> на весь об'єм бака ({vol} л). <i>(Вносіть поступово, контролюючи pH-метром!).</i>",
         "phBase": "Потрібно підвищити pH на <b>{diff}</b>. Додайте розчин <b>pH+ Up (луг)</b> орієнтовно: <b class=\"g\">{ml} мл</b> на весь об'єм бака ({vol} л). <i>(Вносіть поступово!).</i>"
-
     },
     "ru": {
         "lblN": "N (общий)",
@@ -885,7 +887,6 @@ const i18nExtra = {
     }
 };
 Object.keys(i18nExtra).forEach(lang => Object.assign(i18n[lang], i18nExtra[lang]));
-
 // Strings for the pH / acid section. These keys were referenced by the markup and by t()
 // but existed in no language, so the panel rendered raw keys such as "unitMl" and "phDoseAdd".
 const i18nPh = {
@@ -1239,7 +1240,6 @@ const i18nPh = {
     }
 };
 Object.keys(i18nPh).forEach(lang => Object.assign(i18n[lang], i18nPh[lang]));
-
 // Reached through a variable (t(key)), so a scan for t('literal') does not find them.
 const i18nTrend = {
     "uk": {
@@ -1280,41 +1280,39 @@ const i18nTrend = {
     }
 };
 Object.keys(i18nTrend).forEach(lang => Object.assign(i18n[lang], i18nTrend[lang]));
-
 const i18nFix = {
     uk: { hintOxide: "Вказуйте вміст самого елемента (P, K, Ca, Mg), а не оксиду. З упаковки: P₂O₅ × 0,436 = P; K₂O × 0,830 = K; CaO × 0,715 = Ca; MgO × 0,603 = Mg.",
-          catalogDesc: "Виберіть популярне добриво або сіль з бази:",
-          confirmReset: "Очистити всі поля та таблицю добрив?",
-          confirmOverwrite: "Профіль «{name}» уже існує. Перезаписати?",
-          targetNMismatch: "Цільовий N ({n}) не дорівнює N-NO₃ + N-NH₄ ({sum}). Перевірте профіль." },
+        catalogDesc: "Виберіть популярне добриво або сіль з бази:",
+        confirmReset: "Очистити всі поля та таблицю добрив?",
+        confirmOverwrite: "Профіль «{name}» уже існує. Перезаписати?",
+        targetNMismatch: "Цільовий N ({n}) не дорівнює N-NO₃ + N-NH₄ ({sum}). Перевірте профіль." },
     ru: { hintOxide: "Указывайте содержание самого элемента (P, K, Ca, Mg), а не оксида. С упаковки: P₂O₅ × 0,436 = P; K₂O × 0,830 = K; CaO × 0,715 = Ca; MgO × 0,603 = Mg.",
-          catalogDesc: "Выберите популярное удобрение или соль из базы:",
-          confirmReset: "Очистить все поля и таблицу удобрений?",
-          confirmOverwrite: "Профиль «{name}» уже существует. Перезаписать?",
-          targetNMismatch: "Целевой N ({n}) не равен N-NO₃ + N-NH₄ ({sum}). Проверьте профиль." },
+        catalogDesc: "Выберите популярное удобрение или соль из базы:",
+        confirmReset: "Очистить все поля и таблицу удобрений?",
+        confirmOverwrite: "Профиль «{name}» уже существует. Перезаписать?",
+        targetNMismatch: "Целевой N ({n}) не равен N-NO₃ + N-NH₄ ({sum}). Проверьте профиль." },
     en: { hintOxide: "Enter the content of the element itself (P, K, Ca, Mg), not of its oxide. From the label: P₂O₅ × 0.436 = P; K₂O × 0.830 = K; CaO × 0.715 = Ca; MgO × 0.603 = Mg.",
-          catalogDesc: "Pick a popular fertiliser or salt from the database:",
-          confirmReset: "Clear all fields and the fertiliser table?",
-          confirmOverwrite: "Profile “{name}” already exists. Overwrite it?",
-          targetNMismatch: "Target N ({n}) does not equal N-NO₃ + N-NH₄ ({sum}). Check the profile." },
+        catalogDesc: "Pick a popular fertiliser or salt from the database:",
+        confirmReset: "Clear all fields and the fertiliser table?",
+        confirmOverwrite: "Profile “{name}” already exists. Overwrite it?",
+        targetNMismatch: "Target N ({n}) does not equal N-NO₃ + N-NH₄ ({sum}). Check the profile." },
     fr: { hintOxide: "Saisissez la teneur de l'élément lui-même (P, K, Ca, Mg), pas celle de l'oxyde. D'après l'étiquette : P₂O₅ × 0,436 = P ; K₂O × 0,830 = K ; CaO × 0,715 = Ca ; MgO × 0,603 = Mg.",
-          catalogDesc: "Choisissez un engrais ou un sel courant dans la base :",
-          confirmReset: "Effacer tous les champs et le tableau d'engrais ?",
-          confirmOverwrite: "Le profil « {name} » existe déjà. Le remplacer ?",
-          targetNMismatch: "Le N cible ({n}) ne correspond pas à N-NO₃ + N-NH₄ ({sum}). Vérifiez le profil." },
+        catalogDesc: "Choisissez un engrais ou un sel courant dans la base :",
+        confirmReset: "Effacer tous les champs et le tableau d'engrais ?",
+        confirmOverwrite: "Le profil « {name} » existe déjà. Le remplacer ?",
+        targetNMismatch: "Le N cible ({n}) ne correspond pas à N-NO₃ + N-NH₄ ({sum}). Vérifiez le profil." },
     de: { hintOxide: "Geben Sie den Gehalt des Elements selbst ein (P, K, Ca, Mg), nicht des Oxids. Vom Etikett: P₂O₅ × 0,436 = P; K₂O × 0,830 = K; CaO × 0,715 = Ca; MgO × 0,603 = Mg.",
-          catalogDesc: "Wählen Sie einen gängigen Dünger oder ein Salz aus der Datenbank:",
-          confirmReset: "Alle Felder und die Düngertabelle leeren?",
-          confirmOverwrite: "Das Profil „{name}“ existiert bereits. Überschreiben?",
-          targetNMismatch: "Ziel-N ({n}) entspricht nicht N-NO₃ + N-NH₄ ({sum}). Profil prüfen." },
+        catalogDesc: "Wählen Sie einen gängigen Dünger oder ein Salz aus der Datenbank:",
+        confirmReset: "Alle Felder und die Düngertabelle leeren?",
+        confirmOverwrite: "Das Profil „{name}“ existiert bereits. Überschreiben?",
+        targetNMismatch: "Ziel-N ({n}) entspricht nicht N-NO₃ + N-NH₄ ({sum}). Profil prüfen." },
     es: { hintOxide: "Introduzca el contenido del propio elemento (P, K, Ca, Mg), no del óxido. De la etiqueta: P₂O₅ × 0,436 = P; K₂O × 0,830 = K; CaO × 0,715 = Ca; MgO × 0,603 = Mg.",
-          catalogDesc: "Elija un fertilizante o sal habitual de la base:",
-          confirmReset: "¿Borrar todos los campos y la tabla de fertilizantes?",
-          confirmOverwrite: "El perfil «{name}» ya existe. ¿Sobrescribirlo?",
-          targetNMismatch: "El N objetivo ({n}) no es igual a N-NO₃ + N-NH₄ ({sum}). Revise el perfil." }
+        catalogDesc: "Elija un fertilizante o sal habitual de la base:",
+        confirmReset: "¿Borrar todos los campos y la tabla de fertilizantes?",
+        confirmOverwrite: "El perfil «{name}» ya existe. ¿Sobrescribirlo?",
+        targetNMismatch: "El N objetivo ({n}) no es igual a N-NO₃ + N-NH₄ ({sum}). Revise el perfil." }
 };
 Object.keys(i18nFix).forEach(lang => Object.assign(i18n[lang], i18nFix[lang]));
-
 const i18nFit = {
     uk: { btnAutoFit: "✨ Автопідбір норм", autoFitDone: "Норми підібрано під цільовий профіль. Середнє відхилення: {avg}%.", autoFitNoTargets: "Спочатку задайте цільовий профіль живлення.", autoFitNoFerts: "Додайте хоча б одне добриво до таблиці.", autoFitPoor: "Склад не покриває: {list}. Додайте добриво з цими елементами й повторіть підбір." },
     ru: { btnAutoFit: "✨ Автоподбор норм", autoFitDone: "Нормы подобраны под целевой профиль. Среднее отклонение: {avg}%.", autoFitNoTargets: "Сначала задайте целевой профиль питания.", autoFitNoFerts: "Добавьте в таблицу хотя бы одно удобрение.", autoFitPoor: "Состав не покрывает: {list}. Добавьте удобрение с этими элементами и повторите подбор." },
@@ -1324,7 +1322,6 @@ const i18nFit = {
     es: { btnAutoFit: "✨ Autoajuste de dosis", autoFitDone: "Dosis ajustadas al perfil objetivo. Desviación media: {avg} %.", autoFitNoTargets: "Defina primero el perfil nutricional objetivo.", autoFitNoFerts: "Añada al menos un fertilizante a la tabla.", autoFitPoor: "La receta no cubre: {list}. Añada un fertilizante con estos elementos y repita el ajuste." }
 };
 Object.keys(i18nFit).forEach(lang => Object.assign(i18n[lang], i18nFit[lang]));
-
 const i18nPhUx = {
     "uk": {
         "phBlockDesc": "Підкисліть воду до потрібного pH. Пройдіть три кроки — калькулятор підкаже, скільки кислоти влити в бак. Об'єм бака береться з вкладки «Рецепт».",
@@ -1556,7 +1553,6 @@ const i18nPhUx = {
     }
 };
 Object.keys(i18nPhUx).forEach(lang => Object.assign(i18n[lang], i18nPhUx[lang]));
-
 // pH tab clarity pass: clearer wording, plain-language summary sentence, new helper labels.
 const i18nPhClear = {
     "uk": {
@@ -1663,7 +1659,6 @@ const i18nPhClear = {
     }
 };
 Object.keys(i18nPhClear).forEach(lang => Object.assign(i18n[lang], i18nPhClear[lang]));
-
 // pH tab: was the source water or the finished solution measured? Changes how fertilizer phosphate is counted.
 const i18nPhSample = {
     "uk": {
@@ -1716,7 +1711,6 @@ const i18nPhSample = {
     }
 };
 Object.keys(i18nPhSample).forEach(lang => Object.assign(i18n[lang], i18nPhSample[lang]));
-
 // SEO meta + header chip, kept in sync with the selected language.
 const i18nSeo = {
     "uk": {
@@ -1763,23 +1757,23 @@ const i18nSeo = {
     }
 };
 Object.keys(i18nSeo).forEach(lang => Object.assign(i18n[lang], i18nSeo[lang]));
-
 function updateSeoMeta(dict) {
-    const set = (id, v) => { const el = document.getElementById(id); if (el) el.setAttribute('content', v); };
+    const set = (id, v) => { const el = document.getElementById(id); if (el)
+        el.setAttribute('content', v); };
     set('metaDesc', dict.metaDesc);
     set('ogDesc', dict.metaDesc);
     set('twDesc', dict.metaShort);
     set('ogTitle', dict.mainTitle + ' (EC & pH)');
     set('twTitle', dict.mainTitle + ' (EC & pH)');
     const loc = document.querySelector('meta[property="og:locale"]');
-    if (loc) loc.setAttribute('content', dict.ogLocale);
+    if (loc)
+        loc.setAttribute('content', dict.ogLocale);
     const cl = document.querySelector('meta[name="content-language"]');
-    if (cl) cl.setAttribute('content', currentLang);
+    if (cl)
+        cl.setAttribute('content', currentLang);
 }
-
-const i18nHow = {"uk": {"howTitle": "📖 Як користуватися цим розділом", "howRecipe": "<ol><li>Оберіть культуру в «Базі профілів» — цільовий склад і добрива підставляться самі. Або введіть свої цілі вручну.</li><li>Вкажіть <b>об'єм бака</b> у літрах і <b>фоновий EC води</b> (EC звичайної води без добрив; якщо не знаєте — залиште 0).</li><li>Перевірте таблицю добрив. Свої добрива додайте кнопкою «+ Додати добриво», а типові виберіть через 📚. Кнопка «✨ Автопідбір норм» сама підбере кількості під ціль.</li><li>У блоці «Наважка на бак» буде написано, скільки <b>грамів</b> кожного добрива відважити на весь бак. Розчиняйте по черзі, добре перемішуючи.</li><li>У «Фактичному складі» зелений колір — усе гаразд, жовтий — відхилення 15–25%, червоний — понад 25%.</li></ol><div class=\"how-tip\">Зверху показано розрахунковий EC розчину. Це орієнтир — завжди перевіряйте EC і pH приладом.</div>", "howPh": "<ol><li>Виміряйте pH води тестом або pH-метром і впишіть <b>Поточний pH</b>.</li><li>Впишіть <b>лужність води (KH)</b> — її показує акваріумний тест KH або можна дізнатися у водоканалі. Без неї дозу не порахувати.</li><li>Оберіть <b>цільовий pH</b> (для більшості рослин 5.5–6.5) і <b>кислоту</b>. Фосфорна підходить у більшості випадків.</li><li>Об'єм бака береться з вкладки «Рецепт» — заповніть його там.</li><li>У кроці 3 з'явиться доза в мл. Вливайте третинами, перемішуйте, зачекайте 5–10 хв і виміряйте pH знову.</li></ol><div class=\"how-tip\">Безпека: працюйте в рукавичках і окулярах, кислоту лийте у воду, а не навпаки. Якщо pH нижчий за ціль, калькулятор порахує дозу лугу (KOH або KHCO₃).</div>", "howEc": "<ol><li><b>Блок 2 «Підвищення EC»</b> — коли рослини «з'їли» добрива і EC впав. Вкажіть об'єм бака, поточний і цільовий EC — отримаєте, скільки грамів кожного добрива додати.</li><li><b>Блок 3 «Долив води»</b> — коли частина води випарилась. Вкажіть залишок у баку, цільовий об'єм, поточний і цільовий EC — калькулятор скаже, скільки води долити і скільки добрив додати.</li><li>Поточний EC беріть із кондуктометра, цільовий — зазвичай із підсумкового EC вкладки «Рецепт».</li></ol><div class=\"how-tip\">Розрахунок використовує добрива й норми з вкладки «Рецепт», тому спершу складіть рецепт там.</div>"}, "ru": {"howTitle": "📖 Как пользоваться этим разделом", "howRecipe": "<ol><li>Выберите культуру в «Базе профилей» — целевой состав и удобрения подставятся сами. Или введите свои цели вручную.</li><li>Укажите <b>объём бака</b> в литрах и <b>фоновый EC воды</b> (EC обычной воды без удобрений; если не знаете — оставьте 0).</li><li>Проверьте таблицу удобрений. Свои добавьте кнопкой «+ Добавить удобрение», типовые выберите через 📚. Кнопка «✨ Автоподбор норм» сама подберёт количества под цель.</li><li>В блоке «Навеска на бак» написано, сколько <b>граммов</b> каждого удобрения отмерить на весь бак. Растворяйте по очереди, хорошо перемешивая.</li><li>В «Фактическом составе» зелёный цвет — всё в порядке, жёлтый — отклонение 15–25%, красный — более 25%.</li></ol><div class=\"how-tip\">Сверху показан расчётный EC раствора. Это ориентир — всегда проверяйте EC и pH прибором.</div>", "howPh": "<ol><li>Измерьте pH воды тестом или pH-метром и впишите <b>Текущий pH</b>.</li><li>Впишите <b>щёлочность воды (KH)</b> — её показывает аквариумный тест KH или можно узнать в водоканале. Без неё дозу не посчитать.</li><li>Выберите <b>целевой pH</b> (для большинства растений 5.5–6.5) и <b>кислоту</b>. Фосфорная подходит в большинстве случаев.</li><li>Объём бака берётся из вкладки «Рецепт» — заполните его там.</li><li>В шаге 3 появится доза в мл. Вливайте третями, перемешивайте, подождите 5–10 мин и снова измерьте pH.</li></ol><div class=\"how-tip\">Безопасность: работайте в перчатках и очках, кислоту лейте в воду, а не наоборот. Если pH ниже цели, калькулятор посчитает дозу щёлочи (KOH или KHCO₃).</div>", "howEc": "<ol><li><b>Блок 2 «Повышение EC»</b> — когда растения «съели» удобрения и EC упал. Укажите объём бака, текущий и целевой EC — получите, сколько граммов каждого удобрения добавить.</li><li><b>Блок 3 «Долив воды»</b> — когда часть воды испарилась. Укажите остаток в баке, целевой объём, текущий и целевой EC — калькулятор скажет, сколько воды долить и сколько удобрений добавить.</li><li>Текущий EC берите с кондуктометра, целевой — обычно из итогового EC вкладки «Рецепт».</li></ol><div class=\"how-tip\">Расчёт использует удобрения и нормы из вкладки «Рецепт», поэтому сначала составьте рецепт там.</div>"}, "en": {"howTitle": "📖 How to use this section", "howRecipe": "<ol><li>Pick a crop in “Profiles Base” — the target nutrients and fertilizers fill in automatically. Or enter your own targets.</li><li>Enter the <b>tank volume</b> in litres and the <b>water background EC</b> (EC of plain water without fertilizer; if unknown, leave 0).</li><li>Check the fertilizer table. Add your own with “+ Add Fertilizer” or pick common ones via 📚. “✨ Auto-fit rates” finds the amounts for your target.</li><li>The “Tank Weight” block shows how many <b>grams</b> of each fertilizer to weigh for the whole tank. Dissolve one by one, stirring well.</li><li>In “Actual composition” green means fine, yellow is a 15–25% deviation, red is over 25%.</li></ol><div class=\"how-tip\">The EC shown at the top is a calculated estimate — always verify EC and pH with a meter.</div>", "howPh": "<ol><li>Measure the water pH with a test kit or pH meter and enter <b>Current pH</b>.</li><li>Enter the <b>water alkalinity (KH)</b> — an aquarium KH test shows it, or ask your water utility. Without it the dose cannot be calculated.</li><li>Choose the <b>target pH</b> (5.5–6.5 for most plants) and an <b>acid</b>. Phosphoric works in most cases.</li><li>Tank volume comes from the “Recipe” tab — fill it in there.</li><li>Step 3 shows the dose in mL. Add it in thirds, stir, wait 5–10 min and measure pH again.</li></ol><div class=\"how-tip\">Safety: wear gloves and goggles, add acid to water — never water to acid. If pH is below target, the calculator works out a base dose (KOH or KHCO₃).</div>", "howEc": "<ol><li><b>Block 2 “Raise EC”</b> — when plants have used up the nutrients and EC dropped. Enter tank volume, current and target EC to see how many grams of each fertilizer to add.</li><li><b>Block 3 “Water top-up”</b> — when some water has evaporated. Enter what is left in the tank, the target volume, current and target EC — you get how much water and fertilizer to add.</li><li>Take the current EC from your meter; the target is usually the total EC from the “Recipe” tab.</li></ol><div class=\"how-tip\">The calculation uses the fertilizers and rates from the “Recipe” tab, so build your recipe there first.</div>"}, "fr": {"howTitle": "📖 Comment utiliser cette section", "howRecipe": "<ol><li>Choisissez une culture dans la « Base de profils » : la cible et les engrais se remplissent seuls. Ou saisissez vos propres cibles.</li><li>Indiquez le <b>volume du réservoir</b> en litres et l'<b>EC de fond de l'eau</b> (EC de l'eau sans engrais ; si inconnu, laissez 0).</li><li>Vérifiez le tableau d'engrais. Ajoutez les vôtres avec « + Ajouter un engrais » ou choisissez-en via 📚. « ✨ Ajustement auto » calcule les doses pour la cible.</li><li>Le bloc « Dosage pour le réservoir » indique combien de <b>grammes</b> de chaque engrais peser pour tout le réservoir. Dissolvez l'un après l'autre en remuant bien.</li><li>Dans « Composition réelle », vert = correct, jaune = écart de 15–25 %, rouge = plus de 25 %.</li></ol><div class=\"how-tip\">L'EC affiché en haut est une estimation — vérifiez toujours l'EC et le pH avec un appareil.</div>", "howPh": "<ol><li>Mesurez le pH de l'eau avec un test ou un pH-mètre et saisissez le <b>pH actuel</b>.</li><li>Saisissez l'<b>alcalinité de l'eau (KH)</b> — un test KH d'aquarium la donne, ou demandez à votre distributeur d'eau. Sans elle, la dose est incalculable.</li><li>Choisissez le <b>pH cible</b> (5,5–6,5 pour la plupart des plantes) et un <b>acide</b>. Le phosphorique convient dans la plupart des cas.</li><li>Le volume du réservoir vient de l'onglet « Recette » — remplissez-le là-bas.</li><li>L'étape 3 affiche la dose en mL. Versez par tiers, remuez, attendez 5–10 min et mesurez de nouveau le pH.</li></ol><div class=\"how-tip\">Sécurité : gants et lunettes, versez l'acide dans l'eau, jamais l'inverse. Si le pH est sous la cible, le calculateur donne la dose de base (KOH ou KHCO₃).</div>", "howEc": "<ol><li><b>Bloc 2 « Augmentation de l'EC »</b> — quand les plantes ont consommé les engrais et que l'EC a baissé. Indiquez le volume, l'EC actuel et cible : vous obtenez les grammes de chaque engrais à ajouter.</li><li><b>Bloc 3 « Appoint d'eau »</b> — quand de l'eau s'est évaporée. Indiquez le reste dans le réservoir, le volume cible, l'EC actuel et cible : vous obtenez la quantité d'eau et d'engrais à ajouter.</li><li>Prenez l'EC actuel sur votre conductivimètre ; la cible est en général l'EC total de l'onglet « Recette ».</li></ol><div class=\"how-tip\">Le calcul utilise les engrais et doses de l'onglet « Recette » : composez d'abord votre recette là-bas.</div>"}, "de": {"howTitle": "📖 So nutzen Sie diesen Bereich", "howRecipe": "<ol><li>Wählen Sie eine Kultur in der „Profil-Basis“ — Zielwerte und Dünger werden automatisch eingetragen. Oder geben Sie eigene Ziele ein.</li><li>Tragen Sie das <b>Tankvolumen</b> in Litern und den <b>Hintergrund-EC des Wassers</b> ein (EC des Wassers ohne Dünger; wenn unbekannt, 0 lassen).</li><li>Prüfen Sie die Düngertabelle. Eigene Dünger mit „+ Dünger hinzufügen“, gängige über 📚. „✨ Mengen automatisch anpassen“ berechnet die Mengen fürs Ziel.</li><li>Im Block „Tankdosierung“ steht, wie viele <b>Gramm</b> jedes Düngers für den ganzen Tank abzuwiegen sind. Nacheinander auflösen und gut umrühren.</li><li>In „Tatsächliche Zusammensetzung“: grün = in Ordnung, gelb = 15–25 % Abweichung, rot = über 25 %.</li></ol><div class=\"how-tip\">Der oben angezeigte EC ist eine Berechnung — prüfen Sie EC und pH immer mit einem Messgerät.</div>", "howPh": "<ol><li>Messen Sie den pH des Wassers mit Test oder pH-Meter und tragen Sie den <b>aktuellen pH</b> ein.</li><li>Tragen Sie die <b>Alkalität (KH)</b> ein — ein Aquarien-KH-Test zeigt sie, oder fragen Sie das Wasserwerk. Ohne sie ist die Dosis nicht berechenbar.</li><li>Wählen Sie den <b>Ziel-pH</b> (5,5–6,5 für die meisten Pflanzen) und eine <b>Säure</b>. Phosphorsäure passt meist.</li><li>Das Tankvolumen kommt aus dem Tab „Rezept“ — dort ausfüllen.</li><li>Schritt 3 zeigt die Dosis in mL. In Dritteln zugeben, umrühren, 5–10 Min. warten und den pH erneut messen.</li></ol><div class=\"how-tip\">Sicherheit: Handschuhe und Schutzbrille, Säure ins Wasser geben — nie umgekehrt. Liegt der pH unter dem Ziel, berechnet der Rechner die Basendosis (KOH oder KHCO₃).</div>", "howEc": "<ol><li><b>Block 2 „EC erhöhen“</b> — wenn die Pflanzen die Nährstoffe verbraucht haben und der EC gefallen ist. Tankvolumen, aktuellen und Ziel-EC eintragen — Sie erhalten die Gramm je Dünger.</li><li><b>Block 3 „Wassernachfüllung“</b> — wenn Wasser verdunstet ist. Restmenge, Zielvolumen, aktuellen und Ziel-EC eintragen — Sie erhalten Wasser- und Düngermenge.</li><li>Den aktuellen EC lesen Sie am Messgerät ab; das Ziel ist meist der Gesamt-EC aus dem Tab „Rezept“.</li></ol><div class=\"how-tip\">Die Berechnung nutzt Dünger und Mengen aus dem Tab „Rezept“ — erstellen Sie dort zuerst Ihr Rezept.</div>"}, "es": {"howTitle": "📖 Cómo usar esta sección", "howRecipe": "<ol><li>Elija un cultivo en la «Base de Perfiles»: el objetivo y los fertilizantes se rellenan solos. O introduzca sus propios objetivos.</li><li>Indique el <b>volumen del tanque</b> en litros y el <b>EC de fondo del agua</b> (EC del agua sin fertilizante; si no lo sabe, deje 0).</li><li>Revise la tabla de fertilizantes. Añada los suyos con «+ Añadir fertilizante» o elija comunes con 📚. «✨ Autoajuste de dosis» calcula las cantidades para el objetivo.</li><li>El bloque «Dosis para el Tanque» indica cuántos <b>gramos</b> de cada fertilizante pesar para todo el tanque. Disuelva uno a uno, removiendo bien.</li><li>En «Composición real»: verde = bien, amarillo = desviación del 15–25 %, rojo = más del 25 %.</li></ol><div class=\"how-tip\">El EC de arriba es una estimación: verifique siempre EC y pH con un medidor.</div>", "howPh": "<ol><li>Mida el pH del agua con un test o pH-metro e introduzca el <b>pH actual</b>.</li><li>Introduzca la <b>alcalinidad (KH)</b>: un test de KH de acuario la muestra, o pregunte a su empresa de aguas. Sin ella no se puede calcular la dosis.</li><li>Elija el <b>pH objetivo</b> (5,5–6,5 para la mayoría de plantas) y un <b>ácido</b>. El fosfórico sirve en la mayoría de casos.</li><li>El volumen del tanque viene de la pestaña «Receta»: rellénelo allí.</li><li>El paso 3 muestra la dosis en mL. Añádala en tercios, remueva, espere 5–10 min y mida de nuevo el pH.</li></ol><div class=\"how-tip\">Seguridad: guantes y gafas; vierta el ácido en el agua, nunca al revés. Si el pH está bajo el objetivo, la calculadora da la dosis de base (KOH o KHCO₃).</div>", "howEc": "<ol><li><b>Bloque 2 «Elevar el EC»</b>: cuando las plantas han consumido los nutrientes y el EC ha bajado. Indique volumen, EC actual y objetivo: obtendrá los gramos de cada fertilizante.</li><li><b>Bloque 3 «Recarga de agua»</b>: cuando parte del agua se ha evaporado. Indique lo que queda, el volumen objetivo, EC actual y objetivo: obtendrá el agua y los fertilizantes a añadir.</li><li>Tome el EC actual de su medidor; el objetivo suele ser el EC total de la pestaña «Receta».</li></ol><div class=\"how-tip\">El cálculo usa los fertilizantes y dosis de la pestaña «Receta»: cree primero su receta allí.</div>"}};
+const i18nHow = { "uk": { "howTitle": "📖 Як користуватися цим розділом", "howRecipe": "<ol><li>Оберіть культуру в «Базі профілів» — цільовий склад і добрива підставляться самі. Або введіть свої цілі вручну.</li><li>Вкажіть <b>об'єм бака</b> у літрах і <b>фоновий EC води</b> (EC звичайної води без добрив; якщо не знаєте — залиште 0).</li><li>Перевірте таблицю добрив. Свої добрива додайте кнопкою «+ Додати добриво», а типові виберіть через 📚. Кнопка «✨ Автопідбір норм» сама підбере кількості під ціль.</li><li>У блоці «Наважка на бак» буде написано, скільки <b>грамів</b> кожного добрива відважити на весь бак. Розчиняйте по черзі, добре перемішуючи.</li><li>У «Фактичному складі» зелений колір — усе гаразд, жовтий — відхилення 15–25%, червоний — понад 25%.</li></ol><div class=\"how-tip\">Зверху показано розрахунковий EC розчину. Це орієнтир — завжди перевіряйте EC і pH приладом.</div>", "howPh": "<ol><li>Виміряйте pH води тестом або pH-метром і впишіть <b>Поточний pH</b>.</li><li>Впишіть <b>лужність води (KH)</b> — її показує акваріумний тест KH або можна дізнатися у водоканалі. Без неї дозу не порахувати.</li><li>Оберіть <b>цільовий pH</b> (для більшості рослин 5.5–6.5) і <b>кислоту</b>. Фосфорна підходить у більшості випадків.</li><li>Об'єм бака береться з вкладки «Рецепт» — заповніть його там.</li><li>У кроці 3 з'явиться доза в мл. Вливайте третинами, перемішуйте, зачекайте 5–10 хв і виміряйте pH знову.</li></ol><div class=\"how-tip\">Безпека: працюйте в рукавичках і окулярах, кислоту лийте у воду, а не навпаки. Якщо pH нижчий за ціль, калькулятор порахує дозу лугу (KOH або KHCO₃).</div>", "howEc": "<ol><li><b>Блок 2 «Підвищення EC»</b> — коли рослини «з'їли» добрива і EC впав. Вкажіть об'єм бака, поточний і цільовий EC — отримаєте, скільки грамів кожного добрива додати.</li><li><b>Блок 3 «Долив води»</b> — коли частина води випарилась. Вкажіть залишок у баку, цільовий об'єм, поточний і цільовий EC — калькулятор скаже, скільки води долити і скільки добрив додати.</li><li>Поточний EC беріть із кондуктометра, цільовий — зазвичай із підсумкового EC вкладки «Рецепт».</li></ol><div class=\"how-tip\">Розрахунок використовує добрива й норми з вкладки «Рецепт», тому спершу складіть рецепт там.</div>" }, "ru": { "howTitle": "📖 Как пользоваться этим разделом", "howRecipe": "<ol><li>Выберите культуру в «Базе профилей» — целевой состав и удобрения подставятся сами. Или введите свои цели вручную.</li><li>Укажите <b>объём бака</b> в литрах и <b>фоновый EC воды</b> (EC обычной воды без удобрений; если не знаете — оставьте 0).</li><li>Проверьте таблицу удобрений. Свои добавьте кнопкой «+ Добавить удобрение», типовые выберите через 📚. Кнопка «✨ Автоподбор норм» сама подберёт количества под цель.</li><li>В блоке «Навеска на бак» написано, сколько <b>граммов</b> каждого удобрения отмерить на весь бак. Растворяйте по очереди, хорошо перемешивая.</li><li>В «Фактическом составе» зелёный цвет — всё в порядке, жёлтый — отклонение 15–25%, красный — более 25%.</li></ol><div class=\"how-tip\">Сверху показан расчётный EC раствора. Это ориентир — всегда проверяйте EC и pH прибором.</div>", "howPh": "<ol><li>Измерьте pH воды тестом или pH-метром и впишите <b>Текущий pH</b>.</li><li>Впишите <b>щёлочность воды (KH)</b> — её показывает аквариумный тест KH или можно узнать в водоканале. Без неё дозу не посчитать.</li><li>Выберите <b>целевой pH</b> (для большинства растений 5.5–6.5) и <b>кислоту</b>. Фосфорная подходит в большинстве случаев.</li><li>Объём бака берётся из вкладки «Рецепт» — заполните его там.</li><li>В шаге 3 появится доза в мл. Вливайте третями, перемешивайте, подождите 5–10 мин и снова измерьте pH.</li></ol><div class=\"how-tip\">Безопасность: работайте в перчатках и очках, кислоту лейте в воду, а не наоборот. Если pH ниже цели, калькулятор посчитает дозу щёлочи (KOH или KHCO₃).</div>", "howEc": "<ol><li><b>Блок 2 «Повышение EC»</b> — когда растения «съели» удобрения и EC упал. Укажите объём бака, текущий и целевой EC — получите, сколько граммов каждого удобрения добавить.</li><li><b>Блок 3 «Долив воды»</b> — когда часть воды испарилась. Укажите остаток в баке, целевой объём, текущий и целевой EC — калькулятор скажет, сколько воды долить и сколько удобрений добавить.</li><li>Текущий EC берите с кондуктометра, целевой — обычно из итогового EC вкладки «Рецепт».</li></ol><div class=\"how-tip\">Расчёт использует удобрения и нормы из вкладки «Рецепт», поэтому сначала составьте рецепт там.</div>" }, "en": { "howTitle": "📖 How to use this section", "howRecipe": "<ol><li>Pick a crop in “Profiles Base” — the target nutrients and fertilizers fill in automatically. Or enter your own targets.</li><li>Enter the <b>tank volume</b> in litres and the <b>water background EC</b> (EC of plain water without fertilizer; if unknown, leave 0).</li><li>Check the fertilizer table. Add your own with “+ Add Fertilizer” or pick common ones via 📚. “✨ Auto-fit rates” finds the amounts for your target.</li><li>The “Tank Weight” block shows how many <b>grams</b> of each fertilizer to weigh for the whole tank. Dissolve one by one, stirring well.</li><li>In “Actual composition” green means fine, yellow is a 15–25% deviation, red is over 25%.</li></ol><div class=\"how-tip\">The EC shown at the top is a calculated estimate — always verify EC and pH with a meter.</div>", "howPh": "<ol><li>Measure the water pH with a test kit or pH meter and enter <b>Current pH</b>.</li><li>Enter the <b>water alkalinity (KH)</b> — an aquarium KH test shows it, or ask your water utility. Without it the dose cannot be calculated.</li><li>Choose the <b>target pH</b> (5.5–6.5 for most plants) and an <b>acid</b>. Phosphoric works in most cases.</li><li>Tank volume comes from the “Recipe” tab — fill it in there.</li><li>Step 3 shows the dose in mL. Add it in thirds, stir, wait 5–10 min and measure pH again.</li></ol><div class=\"how-tip\">Safety: wear gloves and goggles, add acid to water — never water to acid. If pH is below target, the calculator works out a base dose (KOH or KHCO₃).</div>", "howEc": "<ol><li><b>Block 2 “Raise EC”</b> — when plants have used up the nutrients and EC dropped. Enter tank volume, current and target EC to see how many grams of each fertilizer to add.</li><li><b>Block 3 “Water top-up”</b> — when some water has evaporated. Enter what is left in the tank, the target volume, current and target EC — you get how much water and fertilizer to add.</li><li>Take the current EC from your meter; the target is usually the total EC from the “Recipe” tab.</li></ol><div class=\"how-tip\">The calculation uses the fertilizers and rates from the “Recipe” tab, so build your recipe there first.</div>" }, "fr": { "howTitle": "📖 Comment utiliser cette section", "howRecipe": "<ol><li>Choisissez une culture dans la « Base de profils » : la cible et les engrais se remplissent seuls. Ou saisissez vos propres cibles.</li><li>Indiquez le <b>volume du réservoir</b> en litres et l'<b>EC de fond de l'eau</b> (EC de l'eau sans engrais ; si inconnu, laissez 0).</li><li>Vérifiez le tableau d'engrais. Ajoutez les vôtres avec « + Ajouter un engrais » ou choisissez-en via 📚. « ✨ Ajustement auto » calcule les doses pour la cible.</li><li>Le bloc « Dosage pour le réservoir » indique combien de <b>grammes</b> de chaque engrais peser pour tout le réservoir. Dissolvez l'un après l'autre en remuant bien.</li><li>Dans « Composition réelle », vert = correct, jaune = écart de 15–25 %, rouge = plus de 25 %.</li></ol><div class=\"how-tip\">L'EC affiché en haut est une estimation — vérifiez toujours l'EC et le pH avec un appareil.</div>", "howPh": "<ol><li>Mesurez le pH de l'eau avec un test ou un pH-mètre et saisissez le <b>pH actuel</b>.</li><li>Saisissez l'<b>alcalinité de l'eau (KH)</b> — un test KH d'aquarium la donne, ou demandez à votre distributeur d'eau. Sans elle, la dose est incalculable.</li><li>Choisissez le <b>pH cible</b> (5,5–6,5 pour la plupart des plantes) et un <b>acide</b>. Le phosphorique convient dans la plupart des cas.</li><li>Le volume du réservoir vient de l'onglet « Recette » — remplissez-le là-bas.</li><li>L'étape 3 affiche la dose en mL. Versez par tiers, remuez, attendez 5–10 min et mesurez de nouveau le pH.</li></ol><div class=\"how-tip\">Sécurité : gants et lunettes, versez l'acide dans l'eau, jamais l'inverse. Si le pH est sous la cible, le calculateur donne la dose de base (KOH ou KHCO₃).</div>", "howEc": "<ol><li><b>Bloc 2 « Augmentation de l'EC »</b> — quand les plantes ont consommé les engrais et que l'EC a baissé. Indiquez le volume, l'EC actuel et cible : vous obtenez les grammes de chaque engrais à ajouter.</li><li><b>Bloc 3 « Appoint d'eau »</b> — quand de l'eau s'est évaporée. Indiquez le reste dans le réservoir, le volume cible, l'EC actuel et cible : vous obtenez la quantité d'eau et d'engrais à ajouter.</li><li>Prenez l'EC actuel sur votre conductivimètre ; la cible est en général l'EC total de l'onglet « Recette ».</li></ol><div class=\"how-tip\">Le calcul utilise les engrais et doses de l'onglet « Recette » : composez d'abord votre recette là-bas.</div>" }, "de": { "howTitle": "📖 So nutzen Sie diesen Bereich", "howRecipe": "<ol><li>Wählen Sie eine Kultur in der „Profil-Basis“ — Zielwerte und Dünger werden automatisch eingetragen. Oder geben Sie eigene Ziele ein.</li><li>Tragen Sie das <b>Tankvolumen</b> in Litern und den <b>Hintergrund-EC des Wassers</b> ein (EC des Wassers ohne Dünger; wenn unbekannt, 0 lassen).</li><li>Prüfen Sie die Düngertabelle. Eigene Dünger mit „+ Dünger hinzufügen“, gängige über 📚. „✨ Mengen automatisch anpassen“ berechnet die Mengen fürs Ziel.</li><li>Im Block „Tankdosierung“ steht, wie viele <b>Gramm</b> jedes Düngers für den ganzen Tank abzuwiegen sind. Nacheinander auflösen und gut umrühren.</li><li>In „Tatsächliche Zusammensetzung“: grün = in Ordnung, gelb = 15–25 % Abweichung, rot = über 25 %.</li></ol><div class=\"how-tip\">Der oben angezeigte EC ist eine Berechnung — prüfen Sie EC und pH immer mit einem Messgerät.</div>", "howPh": "<ol><li>Messen Sie den pH des Wassers mit Test oder pH-Meter und tragen Sie den <b>aktuellen pH</b> ein.</li><li>Tragen Sie die <b>Alkalität (KH)</b> ein — ein Aquarien-KH-Test zeigt sie, oder fragen Sie das Wasserwerk. Ohne sie ist die Dosis nicht berechenbar.</li><li>Wählen Sie den <b>Ziel-pH</b> (5,5–6,5 für die meisten Pflanzen) und eine <b>Säure</b>. Phosphorsäure passt meist.</li><li>Das Tankvolumen kommt aus dem Tab „Rezept“ — dort ausfüllen.</li><li>Schritt 3 zeigt die Dosis in mL. In Dritteln zugeben, umrühren, 5–10 Min. warten und den pH erneut messen.</li></ol><div class=\"how-tip\">Sicherheit: Handschuhe und Schutzbrille, Säure ins Wasser geben — nie umgekehrt. Liegt der pH unter dem Ziel, berechnet der Rechner die Basendosis (KOH oder KHCO₃).</div>", "howEc": "<ol><li><b>Block 2 „EC erhöhen“</b> — wenn die Pflanzen die Nährstoffe verbraucht haben und der EC gefallen ist. Tankvolumen, aktuellen und Ziel-EC eintragen — Sie erhalten die Gramm je Dünger.</li><li><b>Block 3 „Wassernachfüllung“</b> — wenn Wasser verdunstet ist. Restmenge, Zielvolumen, aktuellen und Ziel-EC eintragen — Sie erhalten Wasser- und Düngermenge.</li><li>Den aktuellen EC lesen Sie am Messgerät ab; das Ziel ist meist der Gesamt-EC aus dem Tab „Rezept“.</li></ol><div class=\"how-tip\">Die Berechnung nutzt Dünger und Mengen aus dem Tab „Rezept“ — erstellen Sie dort zuerst Ihr Rezept.</div>" }, "es": { "howTitle": "📖 Cómo usar esta sección", "howRecipe": "<ol><li>Elija un cultivo en la «Base de Perfiles»: el objetivo y los fertilizantes se rellenan solos. O introduzca sus propios objetivos.</li><li>Indique el <b>volumen del tanque</b> en litros y el <b>EC de fondo del agua</b> (EC del agua sin fertilizante; si no lo sabe, deje 0).</li><li>Revise la tabla de fertilizantes. Añada los suyos con «+ Añadir fertilizante» o elija comunes con 📚. «✨ Autoajuste de dosis» calcula las cantidades para el objetivo.</li><li>El bloque «Dosis para el Tanque» indica cuántos <b>gramos</b> de cada fertilizante pesar para todo el tanque. Disuelva uno a uno, removiendo bien.</li><li>En «Composición real»: verde = bien, amarillo = desviación del 15–25 %, rojo = más del 25 %.</li></ol><div class=\"how-tip\">El EC de arriba es una estimación: verifique siempre EC y pH con un medidor.</div>", "howPh": "<ol><li>Mida el pH del agua con un test o pH-metro e introduzca el <b>pH actual</b>.</li><li>Introduzca la <b>alcalinidad (KH)</b>: un test de KH de acuario la muestra, o pregunte a su empresa de aguas. Sin ella no se puede calcular la dosis.</li><li>Elija el <b>pH objetivo</b> (5,5–6,5 para la mayoría de plantas) y un <b>ácido</b>. El fosfórico sirve en la mayoría de casos.</li><li>El volumen del tanque viene de la pestaña «Receta»: rellénelo allí.</li><li>El paso 3 muestra la dosis en mL. Añádala en tercios, remueva, espere 5–10 min y mida de nuevo el pH.</li></ol><div class=\"how-tip\">Seguridad: guantes y gafas; vierta el ácido en el agua, nunca al revés. Si el pH está bajo el objetivo, la calculadora da la dosis de base (KOH o KHCO₃).</div>", "howEc": "<ol><li><b>Bloque 2 «Elevar el EC»</b>: cuando las plantas han consumido los nutrientes y el EC ha bajado. Indique volumen, EC actual y objetivo: obtendrá los gramos de cada fertilizante.</li><li><b>Bloque 3 «Recarga de agua»</b>: cuando parte del agua se ha evaporado. Indique lo que queda, el volumen objetivo, EC actual y objetivo: obtendrá el agua y los fertilizantes a añadir.</li><li>Tome el EC actual de su medidor; el objetivo suele ser el EC total de la pestaña «Receta».</li></ol><div class=\"how-tip\">El cálculo usa los fertilizantes y dosis de la pestaña «Receta»: cree primero su receta allí.</div>" } };
 Object.keys(i18nHow).forEach(lang => Object.assign(i18n[lang], i18nHow[lang]));
-
 // Collapsible explanation under the results: why the composition deviates from the profile
 const i18nWhy = {
     uk: { whyTitle: "🌱 Чому калькулятор показує відхилення від профілю?", whyBody: "<p>Профіль — це ціль по кожному елементу, а добрива містять кілька елементів одразу у фіксованих пропорціях. Тому підібрати все ідеально з базового набору не завжди виходить. Найчастіше розходяться мікроелементи, наприклад бор (B) і марганець (Mn).</p><p>Невеликі відхилення зазвичай не критичні для домашнього вирощування. Але стежте за рослинами: якщо молоде листя жовтіє або деформується, перевірте розчин і pH.</p><h4>🧪 Хочете точніше?</h4><ol><li>Натисніть «+ Додати добриво» і вкажіть склад свого добрива, наприклад комплексу мікроелементів.</li><li>Натисніть «✨ Автопідбір норм» і перевірте, що вийшло.</li></ol><p class=\"why-warn\">⚠️ Чисті солі мікроелементів (борну кислоту тощо) «на око» не сипте: дози крихітні, перебір шкодить рослинам. Для них готують маточний розчин.</p><p>💧 І після замісу завжди перевіряйте EC і pH.</p>" },
@@ -1790,7 +1784,6 @@ const i18nWhy = {
     es: { whyTitle: "🌱 ¿Por qué la calculadora muestra desviaciones del perfil?", whyBody: "<p>El perfil es el objetivo para cada elemento, pero los fertilizantes contienen varios elementos a la vez en proporciones fijas. Por eso no siempre es posible ajustarlo todo a la perfección con un juego básico. Lo que más suele desviarse son los microelementos, por ejemplo el boro (B) y el manganeso (Mn).</p><p>Las desviaciones pequeñas normalmente no son críticas en un cultivo doméstico. Aun así, vigile las plantas: si las hojas jóvenes amarillean o se deforman, revise la solución y el pH.</p><h4>🧪 ¿Quiere más precisión?</h4><ol><li>Pulse «+ Añadir fertilizante» e indique la composición de su fertilizante, por ejemplo un complejo de microelementos.</li><li>Pulse «✨ Autoajuste de dosis» y compruebe el resultado.</li></ol><p class=\"why-warn\">⚠️ No añada a ojo sales puras de microelementos (ácido bórico, etc.): las dosis son diminutas y un exceso daña las plantas. Para ellas se prepara una solución madre.</p><p>💧 Y después de mezclar, compruebe siempre el EC y el pH.</p>" }
 };
 Object.keys(i18nWhy).forEach(lang => Object.assign(i18n[lang], i18nWhy[lang]));
-
 const customFertI18n = {
     uk: {
         myFertsHeading: '⭐ Мої добрива',
@@ -1842,7 +1835,6 @@ const customFertI18n = {
     }
 };
 Object.keys(customFertI18n).forEach(lang => Object.assign(i18n[lang], customFertI18n[lang]));
-
 // Fertilizer database: add / edit form.
 const i18nFertForm = {
     "uk": {
@@ -1997,18 +1989,14 @@ const i18nFertForm = {
     }
 };
 Object.keys(i18nFertForm).forEach(lang => Object.assign(i18n[lang], i18nFertForm[lang]));
-const i18nFertForm2 = {"uk": {"cfErrName": "Введіть назву добрива."}, "ru": {"cfErrName": "Введите название удобрения."}, "en": {"cfErrName": "Enter a fertilizer name."}, "fr": {"cfErrName": "Saisissez le nom de l’engrais."}, "de": {"cfErrName": "Geben Sie den Namen des Düngers ein."}, "es": {"cfErrName": "Introduzca el nombre del fertilizante."}};
+const i18nFertForm2 = { "uk": { "cfErrName": "Введіть назву добрива." }, "ru": { "cfErrName": "Введите название удобрения." }, "en": { "cfErrName": "Enter a fertilizer name." }, "fr": { "cfErrName": "Saisissez le nom de l’engrais." }, "de": { "cfErrName": "Geben Sie den Namen des Düngers ein." }, "es": { "cfErrName": "Introduzca el nombre del fertilizante." } };
 Object.keys(i18nFertForm2).forEach(lang => Object.assign(i18n[lang], i18nFertForm2[lang]));
-
-const i18nVersion = {"uk": {"versionLabel": "Версія"}, "ru": {"versionLabel": "Версия"}, "en": {"versionLabel": "Version"}, "fr": {"versionLabel": "Version"}, "de": {"versionLabel": "Version"}, "es": {"versionLabel": "Versión"}};
+const i18nVersion = { "uk": { "versionLabel": "Версія" }, "ru": { "versionLabel": "Версия" }, "en": { "versionLabel": "Version" }, "fr": { "versionLabel": "Version" }, "de": { "versionLabel": "Version" }, "es": { "versionLabel": "Versión" } };
 Object.keys(i18nVersion).forEach(lang => Object.assign(i18n[lang], i18nVersion[lang]));
-
-const i18nUpdate = {"uk": {"updBtn": "🔄 Перевірити оновлення", "updChecking": "Перевіряю…", "updLatest": "Встановлено актуальну версію ({v}).", "updDownloading": "Знайдено нову версію, завантажую…", "updDone": "Готово! Перезавантажую…", "updOffline": "Немає зв’язку з сервером. Перевірте інтернет і спробуйте ще раз."}, "ru": {"updBtn": "🔄 Проверить обновление", "updChecking": "Проверяю…", "updLatest": "Установлена актуальная версия ({v}).", "updDownloading": "Найдена новая версия, скачиваю…", "updDone": "Готово! Перезагружаю…", "updOffline": "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз."}, "en": {"updBtn": "🔄 Check for updates", "updChecking": "Checking…", "updLatest": "You have the latest version ({v}).", "updDownloading": "New version found, downloading…", "updDone": "Done! Reloading…", "updOffline": "Cannot reach the server. Check your internet and try again."}, "fr": {"updBtn": "🔄 Vérifier les mises à jour", "updChecking": "Vérification…", "updLatest": "Vous avez la dernière version ({v}).", "updDownloading": "Nouvelle version trouvée, téléchargement…", "updDone": "Terminé ! Rechargement…", "updOffline": "Serveur injoignable. Vérifiez votre connexion et réessayez."}, "de": {"updBtn": "🔄 Nach Updates suchen", "updChecking": "Prüfe…", "updLatest": "Sie haben die neueste Version ({v}).", "updDownloading": "Neue Version gefunden, wird geladen…", "updDone": "Fertig! Seite wird neu geladen…", "updOffline": "Server nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."}, "es": {"updBtn": "🔄 Buscar actualizaciones", "updChecking": "Comprobando…", "updLatest": "Tiene la última versión ({v}).", "updDownloading": "Nueva versión encontrada, descargando…", "updDone": "¡Listo! Recargando…", "updOffline": "No se puede conectar con el servidor. Compruebe su conexión e inténtelo de nuevo."}};
+const i18nUpdate = { "uk": { "updBtn": "🔄 Перевірити оновлення", "updChecking": "Перевіряю…", "updLatest": "Встановлено актуальну версію ({v}).", "updDownloading": "Знайдено нову версію, завантажую…", "updDone": "Готово! Перезавантажую…", "updOffline": "Немає зв’язку з сервером. Перевірте інтернет і спробуйте ще раз." }, "ru": { "updBtn": "🔄 Проверить обновление", "updChecking": "Проверяю…", "updLatest": "Установлена актуальная версия ({v}).", "updDownloading": "Найдена новая версия, скачиваю…", "updDone": "Готово! Перезагружаю…", "updOffline": "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз." }, "en": { "updBtn": "🔄 Check for updates", "updChecking": "Checking…", "updLatest": "You have the latest version ({v}).", "updDownloading": "New version found, downloading…", "updDone": "Done! Reloading…", "updOffline": "Cannot reach the server. Check your internet and try again." }, "fr": { "updBtn": "🔄 Vérifier les mises à jour", "updChecking": "Vérification…", "updLatest": "Vous avez la dernière version ({v}).", "updDownloading": "Nouvelle version trouvée, téléchargement…", "updDone": "Terminé ! Rechargement…", "updOffline": "Serveur injoignable. Vérifiez votre connexion et réessayez." }, "de": { "updBtn": "🔄 Nach Updates suchen", "updChecking": "Prüfe…", "updLatest": "Sie haben die neueste Version ({v}).", "updDownloading": "Neue Version gefunden, wird geladen…", "updDone": "Fertig! Seite wird neu geladen…", "updOffline": "Server nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut." }, "es": { "updBtn": "🔄 Buscar actualizaciones", "updChecking": "Comprobando…", "updLatest": "Tiene la última versión ({v}).", "updDownloading": "Nueva versión encontrada, descargando…", "updDone": "¡Listo! Recargando…", "updOffline": "No se puede conectar con el servidor. Compruebe su conexión e inténtelo de nuevo." } };
 Object.keys(i18nUpdate).forEach(lang => Object.assign(i18n[lang], i18nUpdate[lang]));
-
-const i18nUpdate2 = {"uk": {"updNewTitle": "Доступна нова версія калькулятора", "updNewVersions": "Ваша версія: {cur} → нова: {new}", "updNow": "Оновити", "updLater": "Пізніше", "updFoundVersion": "Знайдено нову версію {new} (у вас {cur}), завантажую…"}, "ru": {"updNewTitle": "Доступна новая версия калькулятора", "updNewVersions": "Ваша версия: {cur} → новая: {new}", "updNow": "Обновить", "updLater": "Позже", "updFoundVersion": "Найдена новая версия {new} (у вас {cur}), скачиваю…"}, "en": {"updNewTitle": "A new version of the calculator is available", "updNewVersions": "Your version: {cur} → new: {new}", "updNow": "Update", "updLater": "Later", "updFoundVersion": "New version {new} found (you have {cur}), downloading…"}, "fr": {"updNewTitle": "Une nouvelle version du calculateur est disponible", "updNewVersions": "Votre version : {cur} → nouvelle : {new}", "updNow": "Mettre à jour", "updLater": "Plus tard", "updFoundVersion": "Nouvelle version {new} trouvée (vous avez {cur}), téléchargement…"}, "de": {"updNewTitle": "Eine neue Version des Rechners ist verfügbar", "updNewVersions": "Ihre Version: {cur} → neu: {new}", "updNow": "Aktualisieren", "updLater": "Später", "updFoundVersion": "Neue Version {new} gefunden (Sie haben {cur}), wird geladen…"}, "es": {"updNewTitle": "Hay una nueva versión de la calculadora", "updNewVersions": "Su versión: {cur} → nueva: {new}", "updNow": "Actualizar", "updLater": "Más tarde", "updFoundVersion": "Nueva versión {new} encontrada (tiene {cur}), descargando…"}};
+const i18nUpdate2 = { "uk": { "updNewTitle": "Доступна нова версія калькулятора", "updNewVersions": "Ваша версія: {cur} → нова: {new}", "updNow": "Оновити", "updLater": "Пізніше", "updFoundVersion": "Знайдено нову версію {new} (у вас {cur}), завантажую…" }, "ru": { "updNewTitle": "Доступна новая версия калькулятора", "updNewVersions": "Ваша версия: {cur} → новая: {new}", "updNow": "Обновить", "updLater": "Позже", "updFoundVersion": "Найдена новая версия {new} (у вас {cur}), скачиваю…" }, "en": { "updNewTitle": "A new version of the calculator is available", "updNewVersions": "Your version: {cur} → new: {new}", "updNow": "Update", "updLater": "Later", "updFoundVersion": "New version {new} found (you have {cur}), downloading…" }, "fr": { "updNewTitle": "Une nouvelle version du calculateur est disponible", "updNewVersions": "Votre version : {cur} → nouvelle : {new}", "updNow": "Mettre à jour", "updLater": "Plus tard", "updFoundVersion": "Nouvelle version {new} trouvée (vous avez {cur}), téléchargement…" }, "de": { "updNewTitle": "Eine neue Version des Rechners ist verfügbar", "updNewVersions": "Ihre Version: {cur} → neu: {new}", "updNow": "Aktualisieren", "updLater": "Später", "updFoundVersion": "Neue Version {new} gefunden (Sie haben {cur}), wird geladen…" }, "es": { "updNewTitle": "Hay una nueva versión de la calculadora", "updNewVersions": "Su versión: {cur} → nueva: {new}", "updNow": "Actualizar", "updLater": "Más tarde", "updFoundVersion": "Nueva versión {new} encontrada (tiene {cur}), descargando…" } };
 Object.keys(i18nUpdate2).forEach(lang => Object.assign(i18n[lang], i18nUpdate2[lang]));
-
 // 2.2.0: own-fertilizer EC, undo of a profile change, clearer statuses and warnings.
 const i18nFixes220 = {
     "uk": {
@@ -2091,40 +2079,39 @@ const i18nFixes220 = {
     }
 };
 Object.keys(i18nFixes220).forEach(lang => Object.assign(i18n[lang], i18nFixes220[lang]));
-
 // Acid in the recipe
 const i18nAcidFit = {
- "uk": {
-  "acidFitBtn": "Врахувати в рецепті: кислота дає {el} ≈{mg} мг/л",
-  "acidFitDone": "Рецепт перераховано з урахуванням кислоти. Таблиця показує лише добрива. Після зміни кислоти, води чи бака натисніть кнопку знову.",
-  "acidFitSame": "Норми не змінилися: цими добривами врахувати кислоту точніше не вийде."
- },
- "ru": {
-  "acidFitBtn": "Учесть в рецепте: кислота даёт {el} ≈{mg} мг/л",
-  "acidFitDone": "Рецепт пересчитан с учётом кислоты. Таблица показывает только удобрения. После смены кислоты, воды или бака нажмите кнопку снова.",
-  "acidFitSame": "Нормы не изменились: этими удобрениями учесть кислоту точнее не получится."
- },
- "en": {
-  "acidFitBtn": "Count in the recipe: acid adds {el} ≈{mg} mg/L",
-  "acidFitDone": "Recipe recalculated with the acid. The table shows fertilizers only. Press the button again after changing acid, water or tank.",
-  "acidFitSame": "Rates unchanged: these fertilizers cannot account for the acid any better."
- },
- "fr": {
-  "acidFitBtn": "Inclure dans la recette : l’acide apporte {el} ≈{mg} mg/L",
-  "acidFitDone": "Recette recalculée avec l’acide. Le tableau n’affiche que les engrais. Réappuyez après tout changement d’acide, d’eau ou de cuve.",
-  "acidFitSame": "Doses inchangées : ces engrais ne permettent pas de mieux compenser l’acide."
- },
- "de": {
-  "acidFitBtn": "Im Rezept berücksichtigen: Säure liefert {el} ≈{mg} mg/L",
-  "acidFitDone": "Rezept mit Säure neu berechnet. Die Tabelle zeigt nur Dünger. Nach Änderung von Säure, Wasser oder Tank erneut drücken.",
-  "acidFitSame": "Dosierungen unverändert: mit diesen Düngern lässt sich die Säure nicht besser ausgleichen."
- },
- "es": {
-  "acidFitBtn": "Incluir en la receta: el ácido aporta {el} ≈{mg} mg/L",
-  "acidFitDone": "Receta recalculada con el ácido. La tabla muestra solo fertilizantes. Vuelva a pulsar si cambia el ácido, el agua o el depósito.",
-  "acidFitSame": "Dosis sin cambios: estos fertilizantes no permiten compensar mejor el ácido."
- }
+    "uk": {
+        "acidFitBtn": "Врахувати в рецепті: кислота дає {el} ≈{mg} мг/л",
+        "acidFitDone": "Рецепт перераховано з урахуванням кислоти. Таблиця показує лише добрива. Після зміни кислоти, води чи бака натисніть кнопку знову.",
+        "acidFitSame": "Норми не змінилися: цими добривами врахувати кислоту точніше не вийде."
+    },
+    "ru": {
+        "acidFitBtn": "Учесть в рецепте: кислота даёт {el} ≈{mg} мг/л",
+        "acidFitDone": "Рецепт пересчитан с учётом кислоты. Таблица показывает только удобрения. После смены кислоты, воды или бака нажмите кнопку снова.",
+        "acidFitSame": "Нормы не изменились: этими удобрениями учесть кислоту точнее не получится."
+    },
+    "en": {
+        "acidFitBtn": "Count in the recipe: acid adds {el} ≈{mg} mg/L",
+        "acidFitDone": "Recipe recalculated with the acid. The table shows fertilizers only. Press the button again after changing acid, water or tank.",
+        "acidFitSame": "Rates unchanged: these fertilizers cannot account for the acid any better."
+    },
+    "fr": {
+        "acidFitBtn": "Inclure dans la recette : l’acide apporte {el} ≈{mg} mg/L",
+        "acidFitDone": "Recette recalculée avec l’acide. Le tableau n’affiche que les engrais. Réappuyez après tout changement d’acide, d’eau ou de cuve.",
+        "acidFitSame": "Doses inchangées : ces engrais ne permettent pas de mieux compenser l’acide."
+    },
+    "de": {
+        "acidFitBtn": "Im Rezept berücksichtigen: Säure liefert {el} ≈{mg} mg/L",
+        "acidFitDone": "Rezept mit Säure neu berechnet. Die Tabelle zeigt nur Dünger. Nach Änderung von Säure, Wasser oder Tank erneut drücken.",
+        "acidFitSame": "Dosierungen unverändert: mit diesen Düngern lässt sich die Säure nicht besser ausgleichen."
+    },
+    "es": {
+        "acidFitBtn": "Incluir en la receta: el ácido aporta {el} ≈{mg} mg/L",
+        "acidFitDone": "Receta recalculada con el ácido. La tabla muestra solo fertilizantes. Vuelva a pulsar si cambia el ácido, el agua o el depósito.",
+        "acidFitSame": "Dosis sin cambios: estos fertilizantes no permiten compensar mejor el ácido."
+    }
 };
 Object.keys(i18nAcidFit).forEach(lang => Object.assign(i18n[lang], i18nAcidFit[lang]));
-Object.entries({"uk": ["Кислота дає {el} ≈{mg} мг/л, а ціль {target}. Обрати азотну кислоту", "Кислота дає {el} ≈{mg} мг/л, а ціль {target}: рецептом це не компенсувати."], "ru": ["Кислота даёт {el} ≈{mg} мг/л, а цель {target}. Выбрать азотную кислоту", "Кислота даёт {el} ≈{mg} мг/л, а цель {target}: рецептом это не компенсировать."], "en": ["Acid adds {el} ≈{mg} mg/L, target is {target}. Switch to nitric acid", "Acid adds {el} ≈{mg} mg/L, target is {target}: the recipe cannot offset it."], "fr": ["L’acide apporte {el} ≈{mg} mg/L, cible {target}. Choisir l’acide nitrique", "L’acide apporte {el} ≈{mg} mg/L, cible {target} : la recette ne peut pas compenser."], "de": ["Säure liefert {el} ≈{mg} mg/L, Ziel {target}. Salpetersäure wählen", "Säure liefert {el} ≈{mg} mg/L, Ziel {target}: das Rezept kann das nicht ausgleichen."], "es": ["El ácido aporta {el} ≈{mg} mg/L, objetivo {target}. Elegir ácido nítrico", "El ácido aporta {el} ≈{mg} mg/L, objetivo {target}: la receta no puede compensarlo."]}).forEach(([lang, [p, other]]) => Object.assign(i18n[lang], { acidFitOverP: p, acidFitOver: other }));
-Object.entries({"uk": "Увага: {list} тепер значно нижче цілі. Додайте добриво з цим елементом або поверніть попередні норми.", "ru": "Внимание: {list} теперь заметно ниже цели. Добавьте удобрение с этим элементом или верните прежние нормы.", "en": "Warning: {list} is now well below target. Add a fertilizer with it or restore the previous rates.", "fr": "Attention : {list} est maintenant bien sous la cible. Ajoutez un engrais adapté ou rétablissez les doses.", "de": "Achtung: {list} liegt jetzt deutlich unter dem Ziel. Passenden Dünger ergänzen oder alte Dosierung wiederherstellen.", "es": "Atención: {list} queda muy por debajo del objetivo. Añada un fertilizante o recupere las dosis anteriores."}).forEach(([lang, text]) => { i18n[lang].acidFitLowMacro = text; });
+Object.entries({ "uk": ["Кислота дає {el} ≈{mg} мг/л, а ціль {target}. Обрати азотну кислоту", "Кислота дає {el} ≈{mg} мг/л, а ціль {target}: рецептом це не компенсувати."], "ru": ["Кислота даёт {el} ≈{mg} мг/л, а цель {target}. Выбрать азотную кислоту", "Кислота даёт {el} ≈{mg} мг/л, а цель {target}: рецептом это не компенсировать."], "en": ["Acid adds {el} ≈{mg} mg/L, target is {target}. Switch to nitric acid", "Acid adds {el} ≈{mg} mg/L, target is {target}: the recipe cannot offset it."], "fr": ["L’acide apporte {el} ≈{mg} mg/L, cible {target}. Choisir l’acide nitrique", "L’acide apporte {el} ≈{mg} mg/L, cible {target} : la recette ne peut pas compenser."], "de": ["Säure liefert {el} ≈{mg} mg/L, Ziel {target}. Salpetersäure wählen", "Säure liefert {el} ≈{mg} mg/L, Ziel {target}: das Rezept kann das nicht ausgleichen."], "es": ["El ácido aporta {el} ≈{mg} mg/L, objetivo {target}. Elegir ácido nítrico", "El ácido aporta {el} ≈{mg} mg/L, objetivo {target}: la receta no puede compensarlo."] }).forEach(([lang, [p, other]]) => Object.assign(i18n[lang], { acidFitOverP: p, acidFitOver: other }));
+Object.entries({ "uk": "Увага: {list} тепер значно нижче цілі. Додайте добриво з цим елементом або поверніть попередні норми.", "ru": "Внимание: {list} теперь заметно ниже цели. Добавьте удобрение с этим элементом или верните прежние нормы.", "en": "Warning: {list} is now well below target. Add a fertilizer with it or restore the previous rates.", "fr": "Attention : {list} est maintenant bien sous la cible. Ajoutez un engrais adapté ou rétablissez les doses.", "de": "Achtung: {list} liegt jetzt deutlich unter dem Ziel. Passenden Dünger ergänzen oder alte Dosierung wiederherstellen.", "es": "Atención: {list} queda muy por debajo del objetivo. Añada un fertilizante o recupere las dosis anteriores." }).forEach(([lang, text]) => { i18n[lang].acidFitLowMacro = text; });
