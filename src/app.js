@@ -1738,7 +1738,7 @@ function baseState() {
 function baseDose(curPh, targetPh, volume) {
     const b = baseState();
     const a = acidState();
-    return Calc.baseNeeded({ curPh, targetPh, volume, eqPerUnit: b.eqPerUnit, alkEq: a.alkEq, pMmol: NUT.pMmol, sample: phSample() });
+    return Calc.baseNeeded({ curPh, targetPh, volume, eqPerUnit: b.eqPerUnit, bicarbonate: b.type === 'khco3', alkEq: a.alkEq, pMmol: NUT.pMmol, sample: phSample() });
 }
 
 function chooseBase(v) {

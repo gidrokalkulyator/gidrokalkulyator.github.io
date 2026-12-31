@@ -252,7 +252,7 @@ function easy() {
     ${first?ph:''}
     ${crop===2||crop===4?`<p class="soil-note">${FIELD[lang]}</p>`:''}
     ${ways}
-    ${way==='water'?pour:`<table class="mix"><thead><tr><th>${t('what')}</th>${split?`<th>${t('now')}</th><th>${t('later')}</th>`:`<th>${t('before')}</th>`}</tr></thead><tbody>${rows}</tbody></table>
+    ${way==='water'?pour+(first?'':ph):`<table class="mix"><thead><tr><th>${t('what')}</th>${split?`<th>${t('now')}</th><th>${t('later')}</th>`:`<th>${t('before')}</th>`}</tr></thead><tbody>${rows}</tbody></table>
     ${first?'':ph}
     <ol class="do"><li>${t('do1')}</li><li>${t(split?'do2':'do2b')}</li><li>${t('s3')}</li></ol>`}
     <p class="soil-warn">${t('safe')}</p><p class="soil-note">${t('note').replace('{n}',n1).replace('{p}',p1).replace('{k}',k1)} ${crop===2?'<a href="https://tanynadacha.ru/secrets/universalnoe/kukuruza-chem-i-kogda-udobryat" target="_blank" rel="noopener">tanynadacha.ru</a>':crop===4?'<a href="https://tanynadacha.ru/secrets/universalnoe/fasol-chem-i-kogda-udobryat" target="_blank" rel="noopener">tanynadacha.ru</a>':table?'<a href="https://agroschool.com.ua/normy-vneseniya-npk-pod-ovoshhnye-kultury-tablitsa/" target="_blank" rel="noopener">agroschool.com.ua</a>':t('est')}</p>`;
