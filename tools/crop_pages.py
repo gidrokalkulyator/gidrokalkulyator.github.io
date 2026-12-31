@@ -334,7 +334,7 @@ def shell(site, lang, path, title, desc, body, version):
         head += ('<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">'
                  '<meta property="og:image" content="%s/preview.png">') % (esc(title), esc(desc), url(lang), site.rstrip('/'))
     return ('<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>%s</title><meta name="description" content="%s"><meta name="app-version" content="%s">%s%s</head><body><main>%s<p style="text-align:center"><a href="https://send.monobank.ua/jar/A7KRSRwpHH" target="_blank" rel="noopener noreferrer">%s</a></p></main></body></html>\n') % (
+            '<title>%s</title><meta name="description" content="%s"><meta name="app-version" content="%s">%s%s</head><body><main>%s<p style="text-align:center"><a href="https://send.monobank.ua/jar/A7KRSRwpHH" target="_blank" rel="noopener noreferrer">%s</a></p></main><script data-goatcounter="https://vilyam-hydro.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>\n') % (
         lang, esc(title), esc(desc), version, head, CSS, body, SUPPORT[lang])
 
 

@@ -418,6 +418,11 @@ def main():
         rel = './' if lang == 'uk' else '../'
         write(os.path.join(args.out, '' if lang == 'uk' else lang, 'index.html'), build_page(src_html, lang, i18n[lang], args, rel))
 
+    # soil calculator page (tab "Грунт")
+    soil_page = os.path.join(SRC, 'grunt.html')
+    if os.path.exists(soil_page):
+        shutil.copy(soil_page, os.path.join(args.out, 'grunt.html'))
+
     # PWA
     icons_dir = os.path.join(args.out, 'icons')
     os.makedirs(icons_dir, exist_ok=True)
@@ -431,7 +436,7 @@ def main():
                   {'src': 'icons/icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}],
     }
     write(os.path.join(args.out, 'manifest.webmanifest'), json.dumps(manifest, ensure_ascii=False, indent=2))
-    precache = ['./', './index.html'] + ['%s/' % l for l in LANGS if l != 'uk'] + ASSETS + ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
+    precache = ['./', './index.html'] + ['%s/' % l for l in LANGS if l != 'uk'] + ASSETS + (['grunt.html'] if os.path.exists(soil_page) else []) + ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
     sw = SW_TEMPLATE.replace('__VERSION__', APP['version']).replace('__BUILD__', ver) \
                     .replace('__CACHE__', 'hydro-v%s-%s' % (APP['version'], ver)) \
                     .replace('__ASSETS__', json.dumps(precache))

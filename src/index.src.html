@@ -138,6 +138,17 @@
         <button type="button" class="tab-btn t-ab" data-tabbtn="ab" onclick="switchTab('ab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M9 3v6l-4 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-4-9V3"/><path d="M7.5 15h9"/></svg><span data-i18n="tabAB">A/B</span></button>
         <button type="button" class="tab-btn t-log" data-tabbtn="log" onclick="switchTab('log')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg><span data-i18n="tabLog">Журнал</span></button>
     </nav>
+    <script>
+    /* Вкладка «Грунт»: з’являється 2 січня 2027. В однофайловій збірці її немає. */
+    (function () {
+        if (!window.__ROOT__ || new Date() < new Date(2027, 0, 2)) return;
+        var lang = window.__LANG__, a = document.createElement('a');
+        a.className = 'tab-btn t-soil';
+        a.href = window.__ROOT__ + 'grunt.html?lang=' + lang;
+        a.textContent = { uk: 'Грунт', ru: 'Грунт', en: 'Soil', fr: 'Sol', de: 'Boden', es: 'Suelo' }[lang];
+        document.querySelector('.tabs').appendChild(a);
+    })();
+    </script>
 
     <section class="dash" data-tab="recipe">
     <aside class="crop-picker" id="cropPicker">
@@ -1000,5 +1011,6 @@
 <script src="{{ROOT}}i18n.extra.js"></script>
 <script src="{{ROOT}}calc.js"></script>
 <script src="{{ROOT}}app.js?v={{APP_BUILD}}"></script>
+<script data-goatcounter="https://vilyam-hydro.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
