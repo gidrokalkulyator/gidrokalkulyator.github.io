@@ -2625,4 +2625,4 @@ html body button#acidFitBtn { display: block; width: 100%; min-height: 46px; mar
 html body button#acidFitBtn[hidden] { display: none; }
 html body button#acidFitBtn:disabled { cursor: default; color: var(--ink-2); background: transparent; border-color: var(--line-strong); }
 
-a.tab-btn.t-soil { text-decoration: none; text-align: center; line-height: normal; }
+a.tab-btn.t-soil { position: relative; top: -1px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; margin: 0; text-decoration: none; line-height: normal; }
