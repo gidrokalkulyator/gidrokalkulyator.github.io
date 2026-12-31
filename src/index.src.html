@@ -142,10 +142,15 @@
     /* Вкладка «Грунт»: з’являється 2 січня 2027. В однофайловій збірці її немає. */
     (function () {
         if (!window.__ROOT__ || new Date() < new Date(2027, 0, 2)) return;
-        var lang = window.__LANG__, a = document.createElement('a');
+        var a = document.createElement('a');
         a.className = 'tab-btn t-soil';
-        a.href = window.__ROOT__ + 'grunt.html?lang=' + lang;
-        a.textContent = { uk: 'Грунт', ru: 'Грунт', en: 'Soil', fr: 'Sol', de: 'Boden', es: 'Suelo' }[lang];
+        function paint() {
+            var lang = document.documentElement.lang;
+            a.href = window.__ROOT__ + 'grunt.html?lang=' + lang;
+            a.textContent = { uk: 'Грунт', ru: 'Грунт', en: 'Soil', fr: 'Sol', de: 'Boden', es: 'Suelo' }[lang];
+        }
+        paint();
+        new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
         document.querySelector('.tabs').appendChild(a);
     })();
     </script>
@@ -156,15 +161,20 @@
         if (!window.__ROOT__ || new Date() >= new Date(2027, 0, 2)) return;
         var d = document.createElement('div');
         d.className = 'soil-soon'; d.setAttribute('role', 'note');
+        function paint() {
         var t = { uk: ['Скоро', 'Новий розділ «Грунт»', 'Скільки добрива на грядку — порахуємо за вас', 'Відкриття 2 січня'],
             ru: ['Скоро', 'Новый раздел «Грунт»', 'Сколько удобрения на грядку — посчитаем за вас', 'Открытие 2 января'],
             en: ['Coming soon', 'New “Soil” section', 'How much fertilizer for a bed — we do the math', 'Opens 2 January'],
             fr: ['Bientôt', 'Nouvelle rubrique « Sol »', 'Combien d’engrais par planche : on calcule pour vous', 'Ouverture le 2 janvier'],
             de: ['Bald neu', 'Der Bereich „Boden“', 'Wie viel Dünger fürs Beet — wir rechnen für Sie', 'Start am 2. Januar'],
-            es: ['Próximamente', 'Nueva sección «Suelo»', 'Cuánto abono para un bancal: lo calculamos por ti', 'Apertura el 2 de enero'] }[window.__LANG__];
+            es: ['Próximamente', 'Nueva sección «Suelo»', 'Cuánto abono para un bancal: lo calculamos por ti', 'Apertura el 2 de enero'] }[document.documentElement.lang];
+        d.textContent = '';
         ['b', 'strong', 'span', 'em'].forEach(function (tag, i) {
             var el = document.createElement(tag); el.textContent = t[i]; d.appendChild(el);
         });
+        }
+        paint();
+        new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
         document.querySelector('.tabs').after(d);
     })();
     </script>
