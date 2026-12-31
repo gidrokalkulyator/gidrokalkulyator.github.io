@@ -167,6 +167,7 @@ const presetProfilesData = {
             { key: "kristalonBrown", n: 3, no3: 3, nh4: 0, p: 4.80, k: 31.55, ca: 0, mg: 2.4, s: 11, fe: 0.07, mn: 0.04, b: 0.025, zn: 0.025, cu: 0.01, mo: 0.004, ecFactor: 1.25 },
             { key: "mkp", n: 0, no3: 0, nh4: 0, p: 22.7, k: 28.2, ca: 0, mg: 0, s: 0, fe: 0, mn: 0, b: 0, zn: 0, cu: 0, mo: 0, ecFactor: 0.70 },
             { key: "magnesiumSulf",  n: 0, no3: 0, nh4: 0, p: 0, k: 0, ca: 0, mg: 9.6, s: 13, fe: 0, mn: 0, b: 0, zn: 0, cu: 0, mo: 0, ecFactor: 0.75 },
+            { key: "magnesiumNitrate", n: 11, no3: 11, nh4: 0, p: 0, k: 0, ca: 0, mg: 9.5, s: 0, fe: 0, mn: 0, b: 0, zn: 0, cu: 0, mo: 0, ecFactor: 0.85 },
             { key: "ironChelate", n: 0, no3: 0, nh4: 0, p: 0, k: 0, ca: 0, mg: 0, s: 0, fe: 6, mn: 0, b: 0, zn: 0, cu: 0, mo: 0, ecFactor: 0.30 }
         ]
     },
@@ -177,6 +178,7 @@ const presetProfilesData = {
             { key: "kristalonBrown", n: 3, no3: 3, nh4: 0, p: 4.80, k: 31.55, ca: 0, mg: 2.4, s: 11, fe: 0.07, mn: 0.04, b: 0.025, zn: 0.025, cu: 0.01, mo: 0.004, ecFactor: 1.25 },
             { key: "mkp", n: 0, no3: 0, nh4: 0, p: 22.7, k: 28.2, ca: 0, mg: 0, s: 0, fe: 0, mn: 0, b: 0, zn: 0, cu: 0, mo: 0, ecFactor: 0.70 },
             { key: "magnesiumSulf",  n: 0, no3: 0, nh4: 0, p: 0, k: 0, ca: 0, mg: 9.6, s: 13, fe: 0, mn: 0, b: 0, zn: 0, cu: 0, mo: 0, ecFactor: 0.75 },
+            { key: "magnesiumNitrate", n: 11, no3: 11, nh4: 0, p: 0, k: 0, ca: 0, mg: 9.5, s: 0, fe: 0, mn: 0, b: 0, zn: 0, cu: 0, mo: 0, ecFactor: 0.85 },
             { key: "ironChelate", n: 0, no3: 0, nh4: 0, p: 0, k: 0, ca: 0, mg: 0, s: 0, fe: 6, mn: 0, b: 0, zn: 0, cu: 0, mo: 0, ecFactor: 0.30 }
         ]
     },
