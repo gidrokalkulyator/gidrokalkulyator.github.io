@@ -58,17 +58,20 @@
         return x > 0 ? x * o.volume / o.eqMl : 0;
     }
     // Base dose for the whole tank. o.eqPerUnit = equivalents per ml (KOH solution) or per g (KHCO3).
+    // o.bicarbonate: KHCO3 adds HCO3- but does not consume dissolved CO2 as OH- does, so (1 + r) times more is needed.
     // Returns null when it cannot be computed, { unreachable:true } when the target is beyond the carbonate model.
     function baseNeeded(o) {
         if (!(o.eqPerUnit > 0 && o.alkEq > 0 && o.volume > 0))
             return null;
         const co2 = buffers(o).co2;
-        const x = -signedEq(o);
+        let x = -signedEq(o);
         if (!(x > 0))
             return { amount: 0, kMgL: 0, unreachable: false };
         // The bicarbonate model is only valid up to about pH 8.3 (beyond it carbonate forms).
-        if (o.targetPh > 8.3 || x >= co2)
+        if (o.targetPh > 8.3 || (!o.bicarbonate && x >= co2))
             return { amount: null, kMgL: 0, unreachable: true };
+        if (o.bicarbonate)
+            x *= 1 + Math.pow(10, o.targetPh - PKA1);
         return { amount: x * o.volume / o.eqPerUnit, kMgL: x * K_MG_PER_EQ, unreachable: false };
     }
     // pH after adding `dose` ml of acid (eqMl eq/ml) to the tank; bisection on the proton balance.
