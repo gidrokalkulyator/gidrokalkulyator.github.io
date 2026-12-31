@@ -150,6 +150,25 @@
     })();
     </script>
 
+    <script>
+    /* Тимчасовий анонс вкладки «Грунт»: сам зникає 2 січня 2027. */
+    (function () {
+        if (!window.__ROOT__ || new Date() >= new Date(2027, 0, 2)) return;
+        var d = document.createElement('div');
+        d.className = 'soil-soon'; d.setAttribute('role', 'note');
+        var t = { uk: ['Скоро', 'Новий розділ «Грунт»', 'Скільки добрива на грядку — порахуємо за вас', 'Відкриття 2 січня'],
+            ru: ['Скоро', 'Новый раздел «Грунт»', 'Сколько удобрения на грядку — посчитаем за вас', 'Открытие 2 января'],
+            en: ['Coming soon', 'New “Soil” section', 'How much fertilizer for a bed — we do the math', 'Opens 2 January'],
+            fr: ['Bientôt', 'Nouvelle rubrique « Sol »', 'Combien d’engrais par planche : on calcule pour vous', 'Ouverture le 2 janvier'],
+            de: ['Bald neu', 'Der Bereich „Boden“', 'Wie viel Dünger fürs Beet — wir rechnen für Sie', 'Start am 2. Januar'],
+            es: ['Próximamente', 'Nueva sección «Suelo»', 'Cuánto abono para un bancal: lo calculamos por ti', 'Apertura el 2 de enero'] }[window.__LANG__];
+        ['b', 'strong', 'span', 'em'].forEach(function (tag, i) {
+            var el = document.createElement(tag); el.textContent = t[i]; d.appendChild(el);
+        });
+        document.querySelector('.tabs').after(d);
+    })();
+    </script>
+
     <section class="dash" data-tab="recipe">
     <aside class="crop-picker" id="cropPicker">
         <h3 class="cp-title"><span class="cp-ico" aria-hidden="true">🌱</span><span data-i18n="dashPickCrop">Оберіть культуру</span></h3>
