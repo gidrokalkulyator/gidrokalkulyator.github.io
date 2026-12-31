@@ -75,7 +75,7 @@ def card(x, y, w_, h, label, value, unit):
 card(780, 90, 340, 190, 'ПІДСУМКОВИЙ EC', '2.10', 'EC')
 card(780, 310, 340, 190, 'ПІДСУМКОВИЙ pH', '5.8', 'pH')
 
-d.text((780 * S, 548 * S), 'vilyam2430.github.io/hydroponics-calculator',
+d.text((780 * S, 548 * S), 'gidrokalkulyator.github.io',
        font=font(FONT_R, 17), fill=(180, 214, 194))
 
 out = img.convert('RGB').resize((W, H), Image.LANCZOS)
