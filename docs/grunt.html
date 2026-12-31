@@ -116,7 +116,7 @@ main.wrap, footer { position:relative; }
 <style>.ag-full{grid-column:1/-1}#agCrops{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}#agCrops button{padding:8px 2px;font:inherit;font-size:.9rem;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;cursor:pointer}#agCrops button span,#agCrops button i{display:block}#agCrops button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));font-weight:700}</style>
 <style>.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.ways button{min-height:44px;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;cursor:pointer}.ways button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));font-weight:700}details.season{margin:12px 0}details.season summary{padding:12px;cursor:pointer}details.season>div{padding:0 12px 10px}</style>
 </head><body>
-<header><div class="wrap"><nav class="langs" id="langs"></nav><h1>🌱 <span data-t="title"></span></h1><p data-t="intro"></p></div></header>
+<header><div class="wrap"><a id="back" href="./" style="display:inline-block;margin-bottom:10px;padding:9px 16px;border:1px solid currentColor;border-radius:12px;color:inherit;font-weight:700;text-decoration:none;position:relative;z-index:5"></a><nav class="langs" id="langs"></nav><h1>🌱 <span data-t="title"></span></h1><p data-t="intro"></p></div></header>
 <main class="wrap">
 <div id="modes"><button type="button" data-mode="dacha"><b data-t="modeD"></b><small data-t="modeDs"></small></button><button type="button" data-mode="agro"><b data-t="modeA"></b><small data-t="modeAs"></small></button></div>
 <section id="easy"><div class="box form">
@@ -273,6 +273,7 @@ function render() {
     [...$('soils').children].forEach((b,i)=>{ b.textContent=t('g'+i); b.setAttribute('aria-pressed',i===soil); });
     $('soilHint').textContent=t('a'+soil);
     document.documentElement.lang=lang; document.title=t('title');
+    $('back').textContent='← '+{uk:'Назад',ru:'Назад',en:'Back',fr:'Retour',de:'Zurück',es:'Volver'}[lang]; $('back').href=lang==='uk'?'./':'./'+lang+'/';
     document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
     [...$('langs').children].forEach((b,i)=>b.setAttribute('aria-pressed',LANGS[i]===lang));
     [...$('crops').children].forEach((b,i)=>{ b.lastChild.textContent=D.C[i][2][lang]; b.setAttribute('aria-pressed',i===crop); });

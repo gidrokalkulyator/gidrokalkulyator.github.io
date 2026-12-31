@@ -2626,3 +2626,17 @@ html body button#acidFitBtn[hidden] { display: none; }
 html body button#acidFitBtn:disabled { cursor: default; color: var(--ink-2); background: transparent; border-color: var(--line-strong); }
 
 a.tab-btn.t-soil { position: relative; top: -1px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; margin: 0; text-decoration: none; line-height: normal; }
+
+/* телефон: компактний перший екран */
+@media (max-width: 640px) {
+    .app-header-inner { gap: 8px; }
+    html body .app-header .app-header-inner { padding-bottom: 56px; }
+    .app-header .brand-logo, .app-header .brand-logo svg { width: 36px; height: 36px; }
+    .app-header .readout { padding-top: 4px; padding-bottom: 4px; }
+    .app-header .readout-value { font-size: 1.25rem; }
+    html body .tabs { margin-top: -50px; margin-bottom: 12px; }
+    .dash { gap: 12px; }
+    .crop-picker { padding: 10px; }
+    .crop-picker .cp-title { display: none; }
+    .crop-picker > a { margin-top: 6px; padding-top: 6px; padding-bottom: 6px; }
+}
