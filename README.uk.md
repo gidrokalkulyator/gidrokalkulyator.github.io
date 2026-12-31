@@ -4,7 +4,7 @@
 
 Онлайн-калькулятор для гідропоніки: рахує наважки добрив на бак, EC, pH, дозу кислоти та долив води.
 
-**Відкрити:** https://vilyam2430.github.io/hydroponics-calculator/
+**Відкрити:** https://gidrokalkulyator.github.io/
 
 ## Можливості
 - Наважки добрив на бак за цільовим профілем живлення (N, P, K, Ca, Mg, S та мікроелементи)
@@ -30,7 +30,7 @@
 Перезбірка після змін у `src/`:
 
 ```bash
-python3 tools/build.py --out docs --site https://vilyam2430.github.io/hydroponics-calculator/ "--gsc=-4BlIIn9srEIcuTULZzLo9UDBr5Sv9FD7X2i005vtII"
+python3 tools/build.py --out docs --site https://gidrokalkulyator.github.io/ "--gsc=-4BlIIn9srEIcuTULZzLo9UDBr5Sv9FD7X2i005vtII"
 ```
 
 Потім закомітьте оновлену папку `docs/`. Публікація: Settings → Pages → гілка `main`, папка `/docs`.

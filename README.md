@@ -4,7 +4,7 @@
 
 An online hydroponics calculator: fertilizer amounts per tank, EC, pH, acid dose and water top-up.
 
-**Open:** https://vilyam2430.github.io/hydroponics-calculator/
+**Open:** https://gidrokalkulyator.github.io/
 
 ## Features
 - Fertilizer amounts per tank for a target nutrient profile (N, P, K, Ca, Mg, S and micronutrients)
@@ -30,7 +30,7 @@ Structure:
 Rebuild after changing `src/`:
 
 ```bash
-python3 tools/build.py --out docs --site https://vilyam2430.github.io/hydroponics-calculator/ "--gsc=-4BlIIn9srEIcuTULZzLo9UDBr5Sv9FD7X2i005vtII"
+python3 tools/build.py --out docs --site https://gidrokalkulyator.github.io/ "--gsc=-4BlIIn9srEIcuTULZzLo9UDBr5Sv9FD7X2i005vtII"
 ```
 
 Then commit the updated `docs/` folder. Publishing: Settings → Pages → branch `main`, folder `/docs`.
