@@ -186,6 +186,7 @@
     </aside>
 
     <div class="dash-main">
+        <details id="newbieHelp" class="quick-box newbie"></details>
         <div id="quickBox" class="quick-box" hidden aria-live="polite"></div>
         <div class="dcard c-green" id="dcParams">
             <div class="dcard-head"><span class="dc-ico" aria-hidden="true">🧪</span><h2 data-i18n="dashParams">Параметри розрахунку</h2></div>
@@ -581,11 +582,11 @@
 </section>
 
 
-    <section class="card about-card" data-tab="recipe">
-        <h2 data-i18n="aboutTitle">Про калькулятор</h2>
+    <details class="card about-card" data-tab="recipe">
+        <summary><h2 data-i18n="aboutTitle">Про калькулятор</h2></summary>
         <p data-i18n="aboutText">Калькулятор гідропоніки допомагає приготувати поживний розчин: оберіть культуру, вкажіть об’єм бака та воду й отримайте наважки добрив у грамах.</p>
         <ul><li data-i18n="about1">Готові профілі для овочів, ягід, цитрусових і зелені та власні культури.</li><li data-i18n="about2">Розрахунок EC і pH, доза кислоти, долив води.</li><li data-i18n="about3">Баки A/B і щоденник вимірювань з графіками.</li><li data-i18n="about4">Шість мов, працює на телефоні та без інтернету. Розрахунки орієнтовні: перевіряйте розчин приладами.</li></ul>
-    </section>
+    </details>
     <section class="card how-card" data-tab="recipe">
         <h2 data-i18n="howTitle">📖 Як користуватися цим розділом</h2>
         <div class="how-body" data-i18n="howRecipe"><ol><li>Оберіть культуру в «Базі профілів» — цільовий склад і добрива підставляться самі. Або введіть свої цілі вручну.</li><li>Вкажіть <b>об'єм бака</b> у літрах і <b>фоновий EC води</b> (EC звичайної води без добрив; якщо не знаєте — залиште 0).</li><li>Перевірте таблицю добрив. Свої добрива додайте кнопкою «+ Додати добриво», а типові виберіть через 📚. Кнопка «✨ Автопідбір норм» сама підбере кількості під ціль.</li><li>У блоці «Наважка на бак» буде написано, скільки <b>грамів</b> кожного добрива відважити на весь бак. Розчиняйте по черзі, добре перемішуючи.</li><li>У «Фактичному складі» зелений колір — усе гаразд, жовтий — відхилення 15–25%, червоний — понад 25%.</li></ol><div class="how-tip">Зверху показано розрахунковий EC розчину. Це орієнтир — завжди перевіряйте EC і pH приладом.</div></div>

@@ -2658,3 +2658,9 @@ a.tab-btn.t-soil { position: relative; top: -1px; display: flex; align-items: ce
 .update-notes { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .update-notes:empty { display: none; }
 .update-notes b { color: var(--ink); }
+.newbie { display: block; }
+.newbie summary, .about-card summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+.newbie p { margin: 10px 0 0; font-size: 14px; line-height: 1.5; }
+.about-card summary h2 { display: inline; }
+details.about-card[data-tab-hidden], details.about-card[hidden] { display: none; }
+@media (max-width: 700px) { .dcard:has([data-i18n="dashExtraTitle"]) { display: none; } }

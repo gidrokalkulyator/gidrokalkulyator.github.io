@@ -52,6 +52,32 @@
     "había que bajar para ver los gramos",
     "los gramos salen debajo de los cultivos"
    ]
+  },
+  {
+   "uk": [
+    "незрозуміло, що таке EC, pH і що купити",
+    "з’явилася підказка для новачків"
+   ],
+   "ru": [
+    "непонятно, что такое EC, pH и что купить",
+    "появилась подсказка для новичков"
+   ],
+   "en": [
+    "EC, pH and shopping were unexplained",
+    "there is a guide for beginners"
+   ],
+   "fr": [
+    "EC, pH et achats sans explication",
+    "une aide pour débutants"
+   ],
+   "de": [
+    "EC, pH und Einkauf waren unerklärt",
+    "es gibt eine Hilfe für Einsteiger"
+   ],
+   "es": [
+    "no se explicaba EC, pH ni qué comprar",
+    "hay una ayuda para principiantes"
+   ]
   }
  ]
 }
