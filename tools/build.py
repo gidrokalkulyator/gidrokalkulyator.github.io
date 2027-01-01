@@ -441,7 +441,13 @@ def main():
                     .replace('__CACHE__', 'hydro-v%s-%s' % (APP['version'], ver)) \
                     .replace('__ASSETS__', json.dumps(precache))
     write(os.path.join(args.out, 'sw.js'), sw)
-    write(os.path.join(args.out, 'version.json'), json.dumps({'version': APP['version'], 'build': ver, 'date': APP['date']}))
+    info = {'version': APP['version'], 'build': ver, 'date': APP['date']}
+    notes_file = os.path.join(SRC, 'release_notes.json')          # "was -> now" lines shown in the update card
+    if os.path.exists(notes_file):
+        notes = json.load(open(notes_file, encoding='utf-8'))
+        if notes.get('version') == APP['version']:
+            info['notes'] = notes['items']
+    write(os.path.join(args.out, 'version.json'), json.dumps(info, ensure_ascii=False))
 
     # one page per plant and language
     import crop_pages

@@ -21,6 +21,8 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     # most checks use the detailed tables, so open them; the default simple view is checked first
     plain = b.new_page(); plain.goto(BASE); plain.click('#cropPicker .crop-item >> nth=1')
+    check('crop tap asks for the stage first', plain.is_visible('#quickBox .qb-buttons') and plain.input_value('#presetProfile') == 'custom')
+    plain.click('#quickBox .crop-stage >> nth=1')
     check('simple view hides the tables by default', plain.is_hidden('#dcFerts') and plain.is_visible('#detailsToggle'))
     plain.click('#detailsToggle'); check('Details opens the tables', plain.is_visible('#dcFerts')); plain.close()
     OPEN = "try { localStorage.setItem('hydro_details', '1') } catch (e) {}"

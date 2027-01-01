@@ -2832,7 +2832,7 @@ async function fetchLatestVersion() {       // version.json is never cached (the
     if (!data || !/^\d+\.\d+\.\d+$/.test(data.version || '') || !/^[a-f0-9]{10}$/.test(data.build || '')) {
         throw new Error('bad version.json');
     }
-    return { version: data.version, build: data.build };
+    return { version: data.version, build: data.build, notes: Array.isArray(data.notes) ? data.notes : [] };
 }
 
 function updateIsNewer(latest) {
@@ -3121,6 +3121,7 @@ function renderUpdateBanner(focusNow) {
             </div>
             <div class="update-versions" aria-hidden="true"><span></span><i>→</i><strong></strong></div>
             <p id="updateBannerMsg" aria-live="polite"></p>
+            <div class="update-notes"></div>
             <div class="update-progress" aria-hidden="true"></div>
             <div class="update-card-actions">
                 <button type="button" class="btn-action" id="updateNowBtn" onclick="installUpdate()"></button>
@@ -3145,6 +3146,21 @@ function renderUpdateBanner(focusNow) {
     now.textContent = t('updNow');
     later.textContent = t('updLater');
     now.disabled = later.disabled = updateBusy;
+    const notes = box.querySelector('.update-notes');
+    notes.replaceChildren();
+    const words = { uk: ['Було', 'Стало'], ru: ['Было', 'Стало'], en: ['Before', 'Now'], fr: ['Avant', 'Maintenant'], de: ['Vorher', 'Jetzt'], es: ['Antes', 'Ahora'] }[currentLang] || ['Before', 'Now'];
+    (updateLatest.notes || []).forEach(item => {
+        const pair = item[currentLang] || item.en;
+        if (!pair) return;
+        const block = document.createElement('div');
+        pair.forEach((line, i) => {
+            const row = document.createElement('div'), label = document.createElement('b');
+            label.textContent = words[i] + ': ';
+            row.append(label, line);
+            block.appendChild(row);
+        });
+        notes.appendChild(block);
+    });
     box.hidden = false;
     renderBannerMsg();
     if (focusNow && !updateBusy) now.focus();
@@ -3218,6 +3234,14 @@ const DASH_CROPS = [
     { id: 'start',      icon: '🌱', key: 'cropStart',      profiles: ['start_general'] }
 ];
 let dashPickerSig = '', dashRaf = 0;
+let pendingCrop = null;                              // crop tapped, growth stage not chosen yet
+const QUICK_TEXT = {
+    uk: ['Що зараз росте? Оберіть стадію або вид', 'Вкажіть об’єм бака', 'Що насипати в бак'],
+    ru: ['Что сейчас растёт? Выберите стадию или вид', 'Укажите объём бака', 'Что насыпать в бак'],
+    en: ['What is growing now? Pick a stage or type', 'Choose the tank volume', 'What to put in the tank'],
+    fr: ['Qu’est-ce qui pousse ? Choisissez le stade ou le type', 'Indiquez le volume du réservoir', 'À mettre dans le réservoir'],
+    de: ['Was wächst gerade? Stadium oder Art wählen', 'Tankvolumen angeben', 'Das kommt in den Tank'],
+    es: ['¿Qué está creciendo? Elige la fase o el tipo', 'Indica el volumen del depósito', 'Qué echar en el depósito'] };
 
 function dashProfileLabel(opt) {                    // "🍅 Tomato: Fruiting" -> "Fruiting"; "🍋 Lemon" -> "Lemon"
     const text = (opt.textContent || '').trim();
@@ -3228,15 +3252,17 @@ function dashProfileLabel(opt) {                    // "🍅 Tomato: Fruiting" -
 function chooseProfile(value) {                      // same thing as picking it in the profile list
     const sel = document.getElementById('presetProfile');
     if (!sel) return;
+    pendingCrop = null;
     sel.value = value;
     pickProfile();
+    scheduleDashboard();
 }
 
 function renderCropPicker() {
     const list = document.getElementById('cropList'), sel = document.getElementById('presetProfile');
     if (!list || !sel) return;
     const current = sel.value;
-    const sig = current + '|' + currentLang + '|' + sel.options.length;
+    const sig = current + '|' + currentLang + '|' + sel.options.length + '|' + (pendingCrop ? pendingCrop.id : '');
     if (sig === dashPickerSig) return;               // nothing changed: keep the buttons (and focus) as they are
     dashPickerSig = sig;
     const opts = {};
@@ -3252,15 +3278,22 @@ function renderCropPicker() {
     DASH_CROPS.concat(own).forEach(c => {
         const present = c.profiles.filter(v => opts[v]);
         if (!present.length) return;
-        const active = present.indexOf(current) >= 0;
+        const id = c.id || 'own:' + c.own;
+        const pending = !!pendingCrop && pendingCrop.id === id;
+        const active = pendingCrop ? pending : present.indexOf(current) >= 0;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'crop-item' + (active ? ' active' : '');
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         btn.innerHTML = `<span class="ci-ico" aria-hidden="true">${(c.key && CROP_ICONS[c.id]) || c.icon}</span><span class="ci-name">${escapeHtml(c.key ? t(c.key) : c.name)}</span>`;
-        btn.addEventListener('click', () => { if (!active) chooseProfile(present.find(v => /_fruit$/.test(v)) || present.find(v => !/_seedling$/.test(v)) || present[0]); });
+        btn.addEventListener('click', () => {
+            if (present.indexOf(sel.value) >= 0) pendingCrop = null;            // back to the recipe already chosen
+            else if (present.length === 1) return chooseProfile(present[0]);
+            else pendingCrop = { id, profiles: present };
+            scheduleDashboard();
+        });
         frag.appendChild(btn);
-        if (active && present.length > 1) {
+        if (active && !pending && present.length > 1) {
             const stages = document.createElement('div');
             stages.className = 'crop-stages';
             present.forEach(v => {
@@ -3397,14 +3430,54 @@ function renderCropPageLink() {
     if (a.textContent !== label) a.textContent = label;
 }
 
+function stageLabel(v, opt) { return ['salad', 'lemon', 'watermelon', 'banana'].includes(v) ? t('stageMain') : dashProfileLabel(opt); }
+
+function renderQuickBox() {                          // stage question, then the grams; copied from the dosing table
+    const box = document.getElementById('quickBox'), sel = document.getElementById('presetProfile');
+    if (!box || !sel) return;
+    const text = QUICK_TEXT[currentLang] || QUICK_TEXT.en;
+    const volume = dashNum('tankVolume');
+    const rows = dashNum('tankVolume') > 0 ? document.getElementById('mainTankSaltsList').innerHTML : '';
+    const sig = [currentLang, sel.value, pendingCrop ? pendingCrop.id : '', volume, rows].join('|');
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.hidden = !pendingCrop && sel.value === 'custom';
+    box.replaceChildren();
+    if (box.hidden) return;
+    const add = (tag, cls, content) => { const e = document.createElement(tag); e.className = cls; e.textContent = content || ''; box.appendChild(e); return e; };
+    const button = (parent, label, on, click) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'crop-stage' + (on ? ' active' : ''); b.textContent = label;
+        b.addEventListener('click', click); parent.appendChild(b);
+    };
+    if (pendingCrop) {
+        add('strong', 'qb-title', text[0]);
+        const row = add('div', 'qb-buttons');
+        const opts = Array.from(sel.options);
+        pendingCrop.profiles.forEach(v => button(row, stageLabel(v, opts.find(o => o.value === v)), false, () => chooseProfile(v)));
+        return;
+    }
+    add('strong', 'qb-title', text[2] + ' · ' + sel.options[sel.selectedIndex].textContent.trim());
+    add('span', 'qb-hint', text[1]);
+    const row = add('div', 'qb-buttons');
+    [10, 20, 50, 100].forEach(v => button(row, v + ' ' + (currentLang === 'uk' || currentLang === 'ru' ? 'л' : 'L'), v === volume, () => {
+        const input = document.getElementById('tankVolume');
+        input.value = v;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        scheduleDashboard();
+    }));
+    if (rows) add('div', 'qb-rows').innerHTML = rows.replace(/ id="[^"]*"/g, '');
+}
+
 function renderDashboard() {
     dashRaf = 0;
-    try { renderCropPicker(); renderDashboardSummary(); renderHerbRange(); renderCropPageLink(); } catch (e) { /* the dashboard is decoration: never break the calculator */ }
+    try { renderCropPicker(); renderQuickBox(); renderDashboardSummary(); renderHerbRange(); renderCropPageLink(); } catch (e) { /* the dashboard is decoration: never break the calculator */ }
 }
 function scheduleDashboard() { if (!dashRaf) dashRaf = requestAnimationFrame(renderDashboard); }
 
 (function initDashboard() {
-    const watch = ['.readouts', 'phCorrectionResult', 'boostEcNeeded', 'waterAddNeededDisplay', 'presetProfile',
+    const watch = ['.readouts', 'mainTankSaltsList', 'phCorrectionResult', 'boostEcNeeded', 'waterAddNeededDisplay', 'presetProfile',
                    'fN', 'fNo3', 'fNh4', 'fP', 'fK', 'fCa', 'fMg', 'fS'];
     const mo = new MutationObserver(scheduleDashboard);
     watch.forEach(id => {
@@ -3412,7 +3485,9 @@ function scheduleDashboard() { if (!dashRaf) dashRaf = requestAnimationFrame(ren
         if (el) mo.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class', 'data-state', 'data-status', 'value'] });
     });
     const sel = document.getElementById('presetProfile');
-    if (sel) sel.addEventListener('change', scheduleDashboard);
+    if (sel) sel.addEventListener('change', () => { pendingCrop = null; scheduleDashboard(); });
+    const vol = document.getElementById('tankVolume');
+    if (vol) vol.addEventListener('input', scheduleDashboard);
     // value changes made by code do not fire events: look again after every calculation and language change
     ['calculateAll', 'changeLanguage'].forEach(name => {
         const orig = window[name];
