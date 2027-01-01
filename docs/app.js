@@ -2935,7 +2935,7 @@ async function fetchLatestVersion() {
     if (!data || !/^\d+\.\d+\.\d+$/.test(data.version || '') || !/^[a-f0-9]{10}$/.test(data.build || '')) {
         throw new Error('bad version.json');
     }
-    return { version: data.version, build: data.build };
+    return { version: data.version, build: data.build, notes: Array.isArray(data.notes) ? data.notes : [] };
 }
 function updateIsNewer(latest) {
     return !!latest && (versionNewer(latest.version, APP_VERSION) ||
@@ -3200,6 +3200,7 @@ function renderUpdateBanner(focusNow) {
             </div>
             <div class="update-versions" aria-hidden="true"><span></span><i>→</i><strong></strong></div>
             <p id="updateBannerMsg" aria-live="polite"></p>
+            <div class="update-notes"></div>
             <div class="update-progress" aria-hidden="true"></div>
             <div class="update-card-actions">
                 <button type="button" class="btn-action" id="updateNowBtn" onclick="installUpdate()"></button>
@@ -3224,6 +3225,22 @@ function renderUpdateBanner(focusNow) {
     now.textContent = t('updNow');
     later.textContent = t('updLater');
     now.disabled = later.disabled = updateBusy;
+    const notes = box.querySelector('.update-notes');
+    notes.replaceChildren();
+    const words = { uk: ['Було', 'Стало'], ru: ['Было', 'Стало'], en: ['Before', 'Now'], fr: ['Avant', 'Maintenant'], de: ['Vorher', 'Jetzt'], es: ['Antes', 'Ahora'] }[currentLang] || ['Before', 'Now'];
+    (updateLatest.notes || []).forEach(item => {
+        const pair = item[currentLang] || item.en;
+        if (!pair)
+            return;
+        const block = document.createElement('div');
+        pair.forEach((line, i) => {
+            const row = document.createElement('div'), label = document.createElement('b');
+            label.textContent = words[i] + ': ';
+            row.append(label, line);
+            block.appendChild(row);
+        });
+        notes.appendChild(block);
+    });
     box.hidden = false;
     renderBannerMsg();
     if (focusNow && !updateBusy)
@@ -3308,6 +3325,15 @@ const DASH_CROPS = [
     { id: 'start', icon: '🌱', key: 'cropStart', profiles: ['start_general'] }
 ];
 let dashPickerSig = '', dashRaf = 0;
+let pendingCrop = null; // crop tapped, growth stage not chosen yet
+const QUICK_TEXT = {
+    uk: ['Що зараз росте? Оберіть стадію або вид', 'Вкажіть об’єм бака', 'Що насипати в бак'],
+    ru: ['Что сейчас растёт? Выберите стадию или вид', 'Укажите объём бака', 'Что насыпать в бак'],
+    en: ['What is growing now? Pick a stage or type', 'Choose the tank volume', 'What to put in the tank'],
+    fr: ['Qu’est-ce qui pousse ? Choisissez le stade ou le type', 'Indiquez le volume du réservoir', 'À mettre dans le réservoir'],
+    de: ['Was wächst gerade? Stadium oder Art wählen', 'Tankvolumen angeben', 'Das kommt in den Tank'],
+    es: ['¿Qué está creciendo? Elige la fase o el tipo', 'Indica el volumen del depósito', 'Qué echar en el depósito']
+};
 function dashProfileLabel(opt) {
     const text = (opt.textContent || '').trim();
     const i = text.indexOf(':');
@@ -3317,15 +3343,17 @@ function chooseProfile(value) {
     const sel = document.getElementById('presetProfile');
     if (!sel)
         return;
+    pendingCrop = null;
     sel.value = value;
     pickProfile();
+    scheduleDashboard();
 }
 function renderCropPicker() {
     const list = document.getElementById('cropList'), sel = document.getElementById('presetProfile');
     if (!list || !sel)
         return;
     const current = sel.value;
-    const sig = current + '|' + currentLang + '|' + sel.options.length;
+    const sig = current + '|' + currentLang + '|' + sel.options.length + '|' + (pendingCrop ? pendingCrop.id : '');
     if (sig === dashPickerSig)
         return; // nothing changed: keep the buttons (and focus) as they are
     dashPickerSig = sig;
@@ -3344,16 +3372,25 @@ function renderCropPicker() {
         const present = c.profiles.filter(v => opts[v]);
         if (!present.length)
             return;
-        const active = present.indexOf(current) >= 0;
+        const id = c.id || 'own:' + c.own;
+        const pending = !!pendingCrop && pendingCrop.id === id;
+        const active = pendingCrop ? pending : present.indexOf(current) >= 0;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'crop-item' + (active ? ' active' : '');
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         btn.innerHTML = `<span class="ci-ico" aria-hidden="true">${(c.key && CROP_ICONS[c.id]) || c.icon}</span><span class="ci-name">${escapeHtml(c.key ? t(c.key) : c.name)}</span>`;
-        btn.addEventListener('click', () => { if (!active)
-            chooseProfile(present.find(v => /_fruit$/.test(v)) || present.find(v => !/_seedling$/.test(v)) || present[0]); });
+        btn.addEventListener('click', () => {
+            if (present.indexOf(sel.value) >= 0)
+                pendingCrop = null; // back to the recipe already chosen
+            else if (present.length === 1)
+                return chooseProfile(present[0]);
+            else
+                pendingCrop = { id, profiles: present };
+            scheduleDashboard();
+        });
         frag.appendChild(btn);
-        if (active && present.length > 1) {
+        if (active && !pending && present.length > 1) {
             const stages = document.createElement('div');
             stages.className = 'crop-stages';
             present.forEach(v => {
@@ -3511,10 +3548,66 @@ function renderCropPageLink() {
     if (a.textContent !== label)
         a.textContent = label;
 }
+function stageLabel(v, opt) { return ['salad', 'lemon', 'watermelon', 'banana'].includes(v) ? t('stageMain') : dashProfileLabel(opt); }
+function renderQuickBox() {
+    const box = document.getElementById('quickBox'), sel = document.getElementById('presetProfile');
+    if (!box || !sel)
+        return;
+    const text = QUICK_TEXT[currentLang] || QUICK_TEXT.en;
+    const volume = dashNum('tankVolume');
+    const rows = dashNum('tankVolume') > 0 ? document.getElementById('mainTankSaltsList').innerHTML : '';
+    const sig = [currentLang, sel.value, pendingCrop ? pendingCrop.id : '', volume, rows].join('|');
+    if (box.dataset.sig === sig)
+        return;
+    box.dataset.sig = sig;
+    box.hidden = !pendingCrop && sel.value === 'custom';
+    box.replaceChildren();
+    if (box.hidden)
+        return;
+    const add = (tag, cls, content) => { const e = document.createElement(tag); e.className = cls; e.textContent = content || ''; box.appendChild(e); return e; };
+    const button = (parent, label, on, click) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'crop-stage' + (on ? ' active' : '');
+        b.textContent = label;
+        b.addEventListener('click', click);
+        parent.appendChild(b);
+    };
+    if (pendingCrop) {
+        add('strong', 'qb-title', text[0]);
+        const row = add('div', 'qb-buttons');
+        const opts = Array.from(sel.options);
+        pendingCrop.profiles.forEach(v => button(row, stageLabel(v, opts.find(o => o.value === v)), false, () => chooseProfile(v)));
+        return;
+    }
+    add('strong', 'qb-title', text[2] + ' · ' + sel.options[sel.selectedIndex].textContent.trim());
+    add('span', 'qb-hint', text[1]);
+    const row = add('div', 'qb-buttons');
+    [10, 20, 50, 100].forEach(v => button(row, v + ' ' + (currentLang === 'uk' || currentLang === 'ru' ? 'л' : 'L'), v === volume, () => {
+        const input = document.getElementById('tankVolume');
+        input.value = v;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        scheduleDashboard();
+    }));
+    if (rows)
+        add('div', 'qb-rows').innerHTML = rows.replace(/ id="[^"]*"/g, '');
+}
+const HELP_TEXT = { "uk": ["Я новачок: що означають EC і pH, що купити", "EC — міцність розчину: скільки в ньому добрив. pH — кислотність води.", "Без приладів: відміряйте грами точними вагами (крок 0,01 г) і об’єм води мірною ємністю. pH перевірте смужками чи краплями. Кислоту не додавайте, якщо pH нічим виміряти.", "Добрива шукайте в агромагазинах за назвою з таблиці. Якщо такого немає, не замінюйте на око: натисніть «Докладніше», додайте своє добриво зі складом з упаковки та «Автопідбір норм»."], "ru": ["Я новичок: что значат EC и pH, что купить", "EC — крепость раствора: сколько в нём удобрений. pH — кислотность воды.", "Без приборов: отмеряйте граммы точными весами (шаг 0,01 г), а воду мерной ёмкостью. pH проверьте полосками или каплями. Кислоту не добавляйте, если pH нечем измерить.", "Удобрения ищите в агромагазинах по названию из таблицы. Если такого нет, не заменяйте на глаз: нажмите «Подробнее», добавьте своё удобрение с составом с упаковки и «Автоподбор норм»."], "en": ["I am new: what EC and pH mean, what to buy", "EC is solution strength: how much fertilizer is in it. pH is how acidic the water is.", "No meters: weigh grams on a precise scale (0.01 g steps) and measure water with a marked container. Check pH with strips or drops. Do not add acid if you cannot measure pH.", "Look for the fertilizers by name in garden or farm shops. If one is missing, do not swap by eye: open “Details”, add yours with the composition from its label and use auto-fit."], "fr": ["Je débute : EC, pH et quoi acheter", "L’EC est la force de la solution : la quantité d’engrais. Le pH indique l’acidité de l’eau.", "Sans appareils : pesez avec une balance précise (0,01 g) et mesurez l’eau avec un récipient gradué. Vérifiez le pH avec des bandelettes ou des gouttes. Sans mesure du pH, n’ajoutez pas d’acide.", "Cherchez les engrais par leur nom en jardinerie ou magasin agricole. S’il en manque un, ne remplacez pas au hasard : ouvrez « Détails », ajoutez le vôtre avec la composition de l’étiquette et lancez l’ajustement automatique."], "de": ["Neu hier: EC, pH und Einkauf", "EC ist die Stärke der Lösung: wie viel Dünger darin ist. pH ist der Säuregrad des Wassers.", "Ohne Messgeräte: Gramm mit einer genauen Waage (0,01 g) abwiegen, Wasser mit Messgefäß abmessen. pH mit Teststreifen oder Tropfen prüfen. Ohne pH-Messung keine Säure zugeben.", "Die Dünger unter ihrem Namen im Garten- oder Agrarhandel suchen. Fehlt einer, nicht nach Gefühl ersetzen: „Details“ öffnen, eigenen Dünger mit der Zusammensetzung vom Etikett hinzufügen und automatisch anpassen."], "es": ["Soy nuevo: qué son EC y pH, qué comprar", "EC es la fuerza de la solución: cuánto abono tiene. pH es la acidez del agua.", "Sin medidores: pesa con una báscula precisa (0,01 g) y mide el agua con un recipiente graduado. Comprueba el pH con tiras o gotas. Si no puedes medir el pH, no añadas ácido.", "Busca los abonos por su nombre en tiendas agrícolas o de jardinería. Si falta uno, no lo cambies a ojo: abre «Detalles», añade el tuyo con la composición de la etiqueta y usa el ajuste automático."] };
+function renderHelp() {
+    const box = document.getElementById('newbieHelp');
+    if (!box || box.dataset.lang === currentLang)
+        return;
+    box.dataset.lang = currentLang;
+    const text = HELP_TEXT[currentLang] || HELP_TEXT.en;
+    box.replaceChildren(...text.map((line, i) => { const e = document.createElement(i ? 'p' : 'summary'); e.textContent = line; return e; }));
+}
 function renderDashboard() {
     dashRaf = 0;
     try {
         renderCropPicker();
+        renderQuickBox();
+        renderHelp();
         renderDashboardSummary();
         renderHerbRange();
         renderCropPageLink();
@@ -3524,7 +3617,7 @@ function renderDashboard() {
 function scheduleDashboard() { if (!dashRaf)
     dashRaf = requestAnimationFrame(renderDashboard); }
 (function initDashboard() {
-    const watch = ['.readouts', 'phCorrectionResult', 'boostEcNeeded', 'waterAddNeededDisplay', 'presetProfile',
+    const watch = ['.readouts', 'mainTankSaltsList', 'phCorrectionResult', 'boostEcNeeded', 'waterAddNeededDisplay', 'presetProfile',
         'fN', 'fNo3', 'fNh4', 'fP', 'fK', 'fCa', 'fMg', 'fS'];
     const mo = new MutationObserver(scheduleDashboard);
     watch.forEach(id => {
@@ -3534,7 +3627,10 @@ function scheduleDashboard() { if (!dashRaf)
     });
     const sel = document.getElementById('presetProfile');
     if (sel)
-        sel.addEventListener('change', scheduleDashboard);
+        sel.addEventListener('change', () => { pendingCrop = null; scheduleDashboard(); });
+    const vol = document.getElementById('tankVolume');
+    if (vol)
+        vol.addEventListener('input', scheduleDashboard);
     // value changes made by code do not fire events: look again after every calculation and language change
     ['calculateAll', 'changeLanguage'].forEach(name => {
         const orig = window[name];

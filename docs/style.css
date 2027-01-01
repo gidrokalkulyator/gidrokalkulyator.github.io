@@ -2646,3 +2646,21 @@ a.tab-btn.t-soil { position: relative; top: -1px; display: flex; align-items: ce
 .soil-soon strong { font-size: 1.3rem; line-height: 1.25; }
 .soil-soon span { font-size: 14px; line-height: 1.4; }
 .soil-soon em { font-style: normal; font-weight: 700; border: 1px solid rgba(255,255,255,.55); border-radius: 10px; padding: 4px 12px; margin-top: 2px; }
+
+/* Stage question and grams right under the crop list */
+.quick-box { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #fff; border: 2px solid var(--accent-line); color: var(--ink); }
+.quick-box[hidden] { display: none; }
+.qb-title { font-size: 16px; }
+.qb-hint { font-size: 13px; color: var(--ink-2); }
+.qb-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.qb-buttons .crop-stage { min-height: 44px; }
+:root[data-theme="dark"] .quick-box { background: #1a1a1a; }
+.update-notes { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.update-notes:empty { display: none; }
+.update-notes b { color: var(--ink); }
+.newbie { display: block; }
+.newbie summary, .about-card summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+.newbie p { margin: 10px 0 0; font-size: 14px; line-height: 1.5; }
+.about-card summary h2 { display: inline; }
+details.about-card[data-tab-hidden], details.about-card[hidden] { display: none; }
+@media (max-width: 700px) { .dcard:has([data-i18n="dashExtraTitle"]) { display: none; } }
